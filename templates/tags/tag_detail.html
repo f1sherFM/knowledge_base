@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Тег #{{ tag.name }}{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h1>#{{ tag.name }}</h1>
+    <form method="get" class="search-row">
+        <input type="search" name="q" value="{{ query }}" placeholder="Фильтр внутри тега">
+        <button type="submit">Найти</button>
+    </form>
+
+    {% for note in notes %}
+        <article class="note-card">
+            <h2><a href="{{ note.get_absolute_url }}">{{ note.title }}</a></h2>
+            <p>{{ note.content|truncatechars:180 }}</p>
+            <p class="meta">@{{ note.author.username }} · комментариев {{ note.comments_count }} · рейтинг {{ note.vote_score }}</p>
+        </article>
+    {% empty %}
+        <p>По этому тегу заметок нет.</p>
+    {% endfor %}
+
+    {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

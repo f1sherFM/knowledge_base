@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ note.title }}{% endblock %}
+
+{% block content %}
+<article class="panel">
+    <p class="meta">
+        @{{ note.author.username }} · {{ note.created_at|date:"d.m.Y H:i" }} ·
+        просмотров {{ note.view_count }} · комментариев {{ note.comments_count }} · рейтинг {{ note.vote_score }}
+    </p>
+    <h1>{{ note.title }}</h1>
+    <div class="content">{{ note.content|linebreaks }}</div>
+
+    <div class="tag-row">
+        {% for tag in note.tags.all %}
+            <a class="tag" href="{% url 'tags:detail' tag.slug %}">#{{ tag.name }}</a>
+        {% empty %}
+            <span class="meta">Без тегов</span>
+        {% endfor %}
+    </div>
+
+    {% if user.is_authenticated %}
+        <div class="actions-row">
+            <form method="post" action="{% url 'votes:vote' note.slug %}">
+                {% csrf_token %}
+                <input type="hidden" name="value" value="1">
+                <button type="submit">+1</button>
+            </form>
+            <form method="post" action="{% url 'votes:vote' note.slug %}">
+                {% csrf_token %}
+                <input type="hidden" name="value" value="-1">
+                <button type="submit">-1</button>
+            </form>
+            {% if favorite_exists %}
+                <form method="post" action="{% url 'favorites:remove' note.slug %}">
+                    {% csrf_token %}
+                    <button type="submit">Убрать из избранного</button>
+                </form>
+            {% else %}
+                <form method="post" action="{% url 'favorites:add' note.slug %}">
+                    {% csrf_token %}
+                    <button type="submit">В избранное</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if user == note.author %}
+        <div class="actions-row">
+            <a href="{% url 'notes:edit' note.slug %}">Редактировать</a>
+            <a href="{% url 'notes:delete' note.slug %}">Удалить</a>
+        </div>
+    {% endif %}
+</article>
+
+<section class="panel">
+    <h2>Комментарии</h2>
+
+    {% if user.is_authenticated %}
+        <form method="post" class="stack">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <button type="submit">Добавить комментарий</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'accounts:login' %}">Войдите</a>, чтобы комментировать.</p>
+    {% endif %}
+
+    <div class="comment-list">
+        {% for comment in note.comments.all %}
+            <article class="comment">
+                <p class="meta">@{{ comment.author.username }} · {{ comment.created_at|date:"d.m.Y H:i" }}</p>
+                <p>{{ comment.display_text|linebreaksbr }}</p>
+                {% if user.is_authenticated and not comment.is_deleted %}
+                    {% if user == comment.author or user.is_staff %}
+                        <div class="actions-row">
+                            <a href="{% url 'comments:edit' comment.pk %}">Редактировать</a>
+                            <form method="post" action="{% url 'comments:delete' comment.pk %}">
+                                {% csrf_token %}
+                                <button type="submit">Удалить</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </article>
+        {% empty %}
+            <p>Комментариев пока нет.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

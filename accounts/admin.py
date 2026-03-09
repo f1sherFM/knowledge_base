@@ -1,0 +1,13 @@
+from django.contrib import admin
+
+from accounts.models import Profile
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ("user", "created_at")
+    search_fields = ("user__username", "user__email", "bio")
+    autocomplete_fields = ("user",)
+
+
+# Register your models here.

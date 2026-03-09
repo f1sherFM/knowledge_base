@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление заметки{% endblock %}
+
+{% block content %}
+<section class="panel narrow">
+    <h1>Удалить заметку?</h1>
+    <p>{{ object.title }}</p>
+    <form method="post" class="stack">
+        {% csrf_token %}
+        <button type="submit">Подтвердить удаление</button>
+    </form>
+</section>
+{% endblock %}

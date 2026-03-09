@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Все заметки{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h1>Заметки</h1>
+    <form method="get" class="search-row">
+        <input type="search" name="q" value="{{ query }}" placeholder="Поиск по заметкам">
+        <button type="submit">Найти</button>
+    </form>
+
+    {% for note in notes %}
+        <article class="note-card">
+            <h2><a href="{{ note.get_absolute_url }}">{{ note.title }}</a></h2>
+            <p>{{ note.content|truncatechars:220 }}</p>
+            <p class="meta">
+                @{{ note.author.username }} · {{ note.created_at|date:"d.m.Y H:i" }} ·
+                {% if note.is_public %}Публичная{% else %}Приватная{% endif %} ·
+                комментариев {{ note.comments_count }} · рейтинг {{ note.vote_score }}
+            </p>
+            <div class="tag-row">
+                {% for tag in note.tags.all %}
+                    <a class="tag" href="{% url 'tags:detail' tag.slug %}">#{{ tag.name }}</a>
+                {% endfor %}
+            </div>
+        </article>
+    {% empty %}
+        <p>Ничего не найдено.</p>
+    {% endfor %}
+
+    {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

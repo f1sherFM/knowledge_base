@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование комментария{% endblock %}
+
+{% block content %}
+<section class="panel narrow">
+    <h1>Редактирование комментария</h1>
+    <form method="post" class="stack">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Сохранить</button>
+    </form>
+</section>
+{% endblock %}

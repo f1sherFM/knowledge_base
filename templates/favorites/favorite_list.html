@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Избранное{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h1>Избранные заметки</h1>
+    {% for note in notes %}
+        <article class="note-card">
+            <h2><a href="{{ note.get_absolute_url }}">{{ note.title }}</a></h2>
+            <p>{{ note.content|truncatechars:180 }}</p>
+            <p class="meta">@{{ note.author.username }} · рейтинг {{ note.vote_score }} · комментариев {{ note.comments_count }}</p>
+        </article>
+    {% empty %}
+        <p>Избранных заметок пока нет.</p>
+    {% endfor %}
+</section>
+{% endblock %}
