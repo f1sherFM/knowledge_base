@@ -1,8 +1,10 @@
 import pytest
 from django.core.exceptions import ValidationError
 
+from comments.models import Comment
 from notes.models import Note
 from tags.models import Tag
+from votes.models import Vote
 
 
 @pytest.mark.django_db
@@ -117,3 +119,32 @@ def test_view_count_increments_on_detail_open(client, user_factory, note_factory
     note.refresh_from_db()
 
     assert note.view_count == 1
+
+
+@pytest.mark.django_db
+def test_vote_score_with_comments_and_votes(user_factory, note_factory):
+    author = user_factory(username="author")
+    commenter = user_factory(username="commenter")
+    voter = user_factory(username="voter")
+    note = note_factory(author=author)
+
+    Comment.objects.create(note=note, author=commenter, text="First")
+    Comment.objects.create(note=note, author=commenter, text="Second")
+    Vote.objects.create(note=note, user=voter, value=1)
+
+    annotated_note = Note.objects.with_metrics().get(pk=note.pk)
+
+    assert annotated_note.comments_count == 2
+    assert annotated_note.vote_score == 1
+
+
+@pytest.mark.django_db
+def test_hidden_tag_returns_404_html(client, user_factory, note_factory):
+    author = user_factory(username="author")
+    outsider = user_factory(username="outsider")
+    note = note_factory(author=author, is_public=False, tags=["secret-tag"])
+
+    client.force_login(outsider)
+    response = client.get(f"/tags/{note.tags.get().slug}/")
+
+    assert response.status_code == 404

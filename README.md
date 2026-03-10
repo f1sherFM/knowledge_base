@@ -1,5 +1,9 @@
 # Knowledge Base
 
+[![Coverage](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml/badge.svg)](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml)
+[![Tests](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml/badge.svg)](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml)
+[![Lint](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml/badge.svg)](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml)
+
 `knowledge_base` is a Django pet project for a personal knowledge base: notes, study summaries, bug fixes, technical guides, and ideas. The project is intentionally built around a clean core without heavy early-stage features.
 
 ## Features
@@ -105,6 +109,12 @@ Run the suite:
 
 ```bash
 pytest -q
+```
+
+Coverage report:
+
+```bash
+pytest --cov=. --cov-report=term-missing
 ```
 
 The tests cover:

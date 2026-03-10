@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.db.models import Count, Q, Sum, Value
+from django.db.models import Count, IntegerField, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.urls import reverse
 
@@ -21,9 +21,21 @@ class NoteQuerySet(models.QuerySet):
         return self.select_related("author").prefetch_related("tags")
 
     def with_metrics(self):
+        from votes.models import Vote
+
+        vote_score_subquery = (
+            Vote.objects.filter(note=OuterRef("pk"))
+            .values("note")
+            .annotate(score=Sum("value"))
+            .values("score")
+        )
+
         return self.annotate(
             comments_count=Count("comments", filter=Q(comments__is_deleted=False), distinct=True),
-            vote_score=Coalesce(Sum("votes__value"), Value(0)),
+            vote_score=Coalesce(
+                Subquery(vote_score_subquery, output_field=IntegerField()),
+                Value(0),
+            ),
         )
 
     def search(self, query: str):

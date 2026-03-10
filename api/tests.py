@@ -111,3 +111,16 @@ def test_api_comments_vote_favorite_and_tags(user_factory, note_factory):
     delete_response = client.delete(f"/api/notes/{note.slug}/favorite/")
     assert delete_response.status_code == 204
     assert Favorite.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_hidden_tag_returns_404_api(user_factory, note_factory):
+    author = user_factory(username="author")
+    outsider = user_factory(username="outsider")
+    note = note_factory(author=author, is_public=False, tags=["secret-tag"])
+    client = APIClient()
+    client.force_authenticate(outsider)
+
+    response = client.get(f"/api/tags/{note.tags.get().slug}/notes/")
+
+    assert response.status_code == 404
