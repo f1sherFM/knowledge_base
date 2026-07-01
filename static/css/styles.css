@@ -42,6 +42,75 @@ button,
     margin: 0 auto;
 }
 
+.ecosystem-switcher {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding: 0.35rem max(1rem, calc((100% - 960px) / 2));
+    border-bottom: 1px solid rgba(45, 36, 27, 0.16);
+    background: rgba(45, 36, 27, 0.94);
+    color: #fffaf2;
+    backdrop-filter: blur(18px);
+}
+
+.ecosystem-switcher__brand,
+.ecosystem-switcher__apps,
+.ecosystem-switcher__app {
+    display: inline-flex;
+    align-items: center;
+}
+
+.ecosystem-switcher__brand {
+    gap: 0.55rem;
+    color: #fffaf2;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.ecosystem-switcher__mark {
+    width: 0.72rem;
+    height: 0.72rem;
+    border-radius: 999px;
+    background: #5eead4;
+    box-shadow: 0 0 0 0.25rem rgba(94, 234, 212, 0.14);
+}
+
+.ecosystem-switcher__apps {
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.ecosystem-switcher__app {
+    min-height: 2rem;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 0.35rem 0.65rem;
+    color: rgba(255, 250, 242, 0.72);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ecosystem-switcher__app:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.ecosystem-switcher__app[aria-current="page"] {
+    border-color: rgba(255, 255, 255, 0.16);
+    background: #ffffff;
+    color: var(--text);
+}
+
 .site-header {
     border-bottom: 1px solid var(--line);
     backdrop-filter: blur(8px);
@@ -150,6 +219,18 @@ select {
 }
 
 @media (max-width: 640px) {
+    .ecosystem-switcher {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 0.55rem 1rem;
+    }
+
+    .ecosystem-switcher__apps {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 0.1rem;
+    }
+
     .header-row {
         align-items: flex-start;
     }

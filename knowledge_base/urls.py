@@ -4,8 +4,11 @@ from django.contrib import admin
 from django.urls import include, path
 
 from accounts.views import ProfileDetailView
+from core.views import ecosystem_summary, healthz
 
 urlpatterns = [
+    path("healthz/", healthz, name="healthz"),
+    path("ecosystem/summary/", ecosystem_summary, name="ecosystem-summary"),
     path("admin/", admin.site.urls),
     path("profile/<str:username>/", ProfileDetailView.as_view(), name="profile"),
     path("", include("notes.urls")),

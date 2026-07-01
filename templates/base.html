@@ -1,12 +1,14 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Knowledge Base{% endblock %}</title>
-    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
 <body>
+    {% include "includes/ecosystem_switcher.html" %}
     <header class="site-header">
         <div class="container header-row">
             <a class="brand" href="{% url 'notes:home' %}">Knowledge Base</a>
