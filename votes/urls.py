@@ -5,5 +5,5 @@ from votes.views import vote_view
 app_name = "votes"
 
 urlpatterns = [
-    path("<slug:slug>/", vote_view, name="vote"),
+    path("<uslug:slug>/", vote_view, name="vote"),
 ]

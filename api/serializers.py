@@ -1,10 +1,14 @@
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db import transaction
 from rest_framework import serializers
+from rest_framework.exceptions import APIException
 
 from comments.models import Comment
-from core.services import sync_note_tags
+from core.services import sync_note_tags, validate_tag_names
 from favorites.models import Favorite
 from notes.models import Note
+from notes.services import NoteEditConflict, update_note_fields
 from tags.models import Tag
 from votes.models import Vote
 
@@ -21,6 +25,12 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ("id", "username")
+
+
+class NoteConflict(APIException):
+    status_code = 409
+    default_detail = "Заметка изменилась или недоступна."
+    default_code = "note_conflict"
 
 
 class NoteListSerializer(serializers.ModelSerializer):
@@ -53,19 +63,33 @@ class NoteListSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("slug", "author", "created_at", "updated_at", "view_count")
 
+    def validate_tag_names(self, value):
+        try:
+            return validate_tag_names(value)
+        except ValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
+
     def create(self, validated_data):
         tag_names = validated_data.pop("tag_names", [])
-        note = Note.objects.create(author=self.context["request"].user, **validated_data)
-        sync_note_tags(note, tag_names)
+        try:
+            with transaction.atomic():
+                note = Note.objects.create(author=self.context["request"].user, **validated_data)
+                sync_note_tags(note, tag_names)
+        except ValidationError as exc:
+            raise serializers.ValidationError({"tag_names": exc.messages}) from exc
         return note
 
     def update(self, instance, validated_data):
         tag_names = validated_data.pop("tag_names", None)
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-        instance.save()
-        if tag_names is not None:
-            sync_note_tags(instance, tag_names)
+        try:
+            with transaction.atomic():
+                update_note_fields(instance, validated_data, author=self.context["request"].user)
+                if tag_names is not None:
+                    sync_note_tags(instance, tag_names)
+        except NoteEditConflict as exc:
+            raise NoteConflict from exc
+        except ValidationError as exc:
+            raise serializers.ValidationError({"tag_names": exc.messages}) from exc
         return instance
 
 

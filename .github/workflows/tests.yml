@@ -21,7 +21,7 @@ jobs:
           pip install -r requirements-dev.txt
 
       - name: Migration check
-        run: python manage.py makemigrations --check --dry-run
+        run: python manage.py makemigrations --check --dry-run --settings=knowledge_base.settings_test
 
       - name: Tests
         run: pytest -q

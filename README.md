@@ -57,6 +57,7 @@
 
 ```powershell
 python -m venv .venv
+Copy-Item .env.example .env
 .\.venv\Scripts\python -m pip install --upgrade pip
 .\.venv\Scripts\python -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python manage.py migrate
@@ -68,6 +69,8 @@ python -m venv .venv
 
 ```bash
 python -m venv .venv
+source .venv/bin/activate
+cp .env.example .env
 python -m pip install --upgrade pip
 pip install -r requirements-dev.txt
 python manage.py migrate
@@ -79,6 +82,15 @@ Open:
 
 - `http://127.0.0.1:8000/`
 - `http://127.0.0.1:8000/admin/`
+
+Local dotenv files are ignored by Git. The example explicitly enables the
+development profile. The default profile and Docker entry point are production:
+set a strong private `SECRET_KEY` (at least 50 characters), `DEBUG=False`, and the
+deployment's `ALLOWED_HOSTS` before starting. Generate and store the key outside
+the repository; do not copy any development key into production. Production
+session/CSRF cookies require HTTPS; terminate TLS at the deployment proxy and
+configure `CSRF_TRUSTED_ORIGINS` for the public origin. The test suite selects its
+own isolated SQLite settings and never uses a local dotenv file.
 
 ## Project structure
 
@@ -171,6 +183,11 @@ curl -X POST http://127.0.0.1:8000/api/notes/django-tips/vote/ \
   -d '{"value":1}'
 ```
 
+HTML note forms submit a revision timestamp: if a note changed since the form
+opened, the stale submission is rejected without replacing its text or tags.
+JSON PATCH updates only submitted fields; simultaneous writes to the same field
+are last-write-wins. Neither edit path rewrites the view counter.
+
 ## Quality gates
 
 Run tests:
@@ -206,8 +223,7 @@ The project was re-checked in a fresh clone with a clean virtual environment:
 
 Current local result:
 
-- tests: `24 passed`
-- coverage: `92%`
+- See the linked CI runs above for current test counts and coverage.
 
 ## Background task
 

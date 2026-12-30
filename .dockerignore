@@ -11,3 +11,4 @@ htmlcov
 media
 staticfiles
 .env
+.env.*
