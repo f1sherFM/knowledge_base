@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from django.core.exceptions import ValidationError
 from django.db.models import Model
 from django.utils.text import slugify
 
@@ -7,11 +8,13 @@ from django.utils.text import slugify
 def generate_unique_slug(instance: Model, value: str, slug_field_name: str = "slug") -> str:
     base_slug = slugify(value, allow_unicode=True) or "item"
     model = instance.__class__
-    slug = base_slug
+    max_length = model._meta.get_field(slug_field_name).max_length
+    slug = base_slug[:max_length]
     counter = 2
 
     while model._default_manager.filter(**{slug_field_name: slug}).exclude(pk=instance.pk).exists():
-        slug = f"{base_slug}-{counter}"
+        suffix = f"-{counter}"
+        slug = base_slug[: max_length - len(suffix)] + suffix
         counter += 1
 
     return slug
@@ -35,9 +38,19 @@ def parse_tag_names(raw_value: str | list[str]) -> list[str]:
     return result
 
 
+def validate_tag_names(raw_value: str | list[str]) -> list[str]:
+    from tags.models import Tag
+
+    names = parse_tag_names(raw_value)
+    max_length = Tag._meta.get_field("name").max_length
+    if any(len(name) > max_length for name in names):
+        raise ValidationError(f"Название тега должно содержать не более {max_length} символов.")
+    return names
+
+
 def sync_note_tags(note, raw_value: str | list[str]) -> None:
     from tags.models import Tag
 
-    tag_names = parse_tag_names(raw_value)
+    tag_names = validate_tag_names(raw_value)
     tags = [Tag.objects.get_or_create(name=name)[0] for name in tag_names]
     note.tags.set(tags)

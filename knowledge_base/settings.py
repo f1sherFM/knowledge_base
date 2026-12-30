@@ -3,10 +3,13 @@ from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+if os.getenv("DJANGO_ENV") in (None, "development"):
+    load_dotenv(BASE_DIR / ".env")
 
 
 def env_bool(name: str, default: bool = False) -> bool:
@@ -20,8 +23,26 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
-SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-local-development-key-change-me")
-DEBUG = env_bool("DEBUG", default=True)
+DJANGO_ENV = os.getenv("DJANGO_ENV", "production")
+if DJANGO_ENV not in {"development", "test", "production"}:
+    raise ImproperlyConfigured("DJANGO_ENV must be development, test or production.")
+
+DEBUG = env_bool("DEBUG", default=DJANGO_ENV == "development")
+SECRET_KEY = os.getenv("SECRET_KEY", "")
+if DJANGO_ENV == "production":
+    if DEBUG:
+        raise ImproperlyConfigured("DEBUG must be disabled in production.")
+    if (
+        len(SECRET_KEY.strip()) < 50
+        or len(set(SECRET_KEY)) < 5
+        or SECRET_KEY.startswith("django-insecure-")
+    ):
+        raise ImproperlyConfigured("A strong deployment-provided SECRET_KEY is required.")
+else:
+    SECRET_KEY = SECRET_KEY or get_random_secret_key()
+
+SESSION_COOKIE_SECURE = DJANGO_ENV == "production"
+CSRF_COOKIE_SECURE = DJANGO_ENV == "production"
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1,localhost,testserver")
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 DEV_DASHBOARD_URL = os.getenv("DEV_DASHBOARD_URL", "http://127.0.0.1:8101")

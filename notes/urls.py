@@ -15,7 +15,7 @@ urlpatterns = [
     path("", HomeView.as_view(), name="home"),
     path("notes/", NoteListView.as_view(), name="list"),
     path("notes/create/", NoteCreateView.as_view(), name="create"),
-    path("notes/<slug:slug>/", NoteDetailView.as_view(), name="detail"),
-    path("notes/<slug:slug>/edit/", NoteUpdateView.as_view(), name="edit"),
-    path("notes/<slug:slug>/delete/", NoteDeleteView.as_view(), name="delete"),
+    path("notes/<uslug:slug>/", NoteDetailView.as_view(), name="detail"),
+    path("notes/<uslug:slug>/edit/", NoteUpdateView.as_view(), name="edit"),
+    path("notes/<uslug:slug>/delete/", NoteDeleteView.as_view(), name="delete"),
 ]

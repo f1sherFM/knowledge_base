@@ -7,7 +7,9 @@ from core.services import generate_unique_slug, normalize_tag_name
 
 class Tag(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="Название")
-    slug = models.SlugField(max_length=120, unique=True, blank=True, verbose_name="Slug")
+    slug = models.SlugField(
+        max_length=120, allow_unicode=True, unique=True, blank=True, verbose_name="Slug"
+    )
 
     class Meta:
         ordering = ("name",)

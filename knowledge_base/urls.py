@@ -1,10 +1,13 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, register_converter
 
 from accounts.views import ProfileDetailView
+from core.converters import UnicodeSlugConverter
 from core.views import ecosystem_summary, healthz
+
+register_converter(UnicodeSlugConverter, "uslug")
 
 urlpatterns = [
     path("healthz/", healthz, name="healthz"),

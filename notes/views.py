@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect
@@ -122,8 +123,13 @@ class NoteCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.author = self.request.user
+        try:
+            response = super().form_valid(form)
+        except ValidationError as exc:
+            form.add_error(None, exc.messages)
+            return self.form_invalid(form)
         messages.success(self.request, "Заметка создана.")
-        return super().form_valid(form)
+        return response
 
     def get_success_url(self):
         return self.object.get_absolute_url()
@@ -140,8 +146,16 @@ class NoteUpdateView(LoginRequiredMixin, AuthorRequiredMixin, UpdateView):
         return Note.objects.with_related()
 
     def form_valid(self, form):
+        # The transactional write must recheck the authenticated actor, not
+        # trust an owner potentially changed since the view's earlier check.
+        form.instance.author = self.request.user
+        try:
+            response = super().form_valid(form)
+        except ValidationError as exc:
+            form.add_error(None, exc.messages)
+            return self.form_invalid(form)
         messages.success(self.request, "Заметка обновлена.")
-        return super().form_valid(form)
+        return response
 
     def get_success_url(self):
         return self.object.get_absolute_url()

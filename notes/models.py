@@ -46,7 +46,9 @@ class NoteQuerySet(models.QuerySet):
 
 class Note(TimeStampedModel):
     title = models.CharField(max_length=255, verbose_name="Заголовок")
-    slug = models.SlugField(max_length=260, unique=True, blank=True, verbose_name="Slug")
+    slug = models.SlugField(
+        max_length=260, allow_unicode=True, unique=True, blank=True, verbose_name="Slug"
+    )
     content = models.TextField(verbose_name="Содержимое")
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
