@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Редактирование комментария · Knowledge Base{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Edit comment" %} · {% translate "Knowledge Base" %}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Путь"><a href="{{ object.note.get_absolute_url }}#comments">Обсуждение</a><span aria-hidden="true">/</span><span>Редактирование</span></nav>
-<section class="panel narrow"><p class="eyebrow">Обсуждение</p><h1>Редактирование комментария</h1><form method="post" class="stack">{% csrf_token %}{{ form.non_field_errors }}{% include "includes/form_field.html" with field=form.text %}<div class="actions-row"><button type="submit">Сохранить</button><a class="button-link button-secondary" href="{{ object.note.get_absolute_url }}#comments">Отмена</a></div></form></section>
+<nav class="breadcrumb" aria-label="{% translate "Breadcrumb" %}"><a href="{{ object.note.get_absolute_url }}#comments">{% translate "Discussion" %}</a><span aria-hidden="true">/</span><span>{% translate "Editing" %}</span></nav>
+<section class="panel narrow"><p class="eyebrow">{% translate "Discussion" %}</p><h1>{% translate "Edit comment" %}</h1><form method="post" class="stack">{% csrf_token %}{{ form.non_field_errors }}{% include "includes/form_field.html" with field=form.text %}<div class="actions-row"><button type="submit">{% translate "Save" %}</button><a class="button-link button-secondary" href="{{ object.note.get_absolute_url }}#comments">{% translate "Cancel" %}</a></div></form></section>
 {% endblock %}

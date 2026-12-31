@@ -1,41 +1,42 @@
 {% extends "base.html" %}
-{% block title %}{{ note.title }} · Knowledge Base{% endblock %}
+{% load i18n %}
+{% block title %}{{ note.title }} · {% translate "Knowledge Base" %}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Путь"><a href="{% url 'notes:list' %}">Заметки</a><span aria-hidden="true">/</span><span>Чтение</span></nav>
+<nav class="breadcrumb" aria-label="{% translate "Breadcrumb" %}"><a href="{% url 'notes:list' %}">{% translate "Notes" %}</a><span aria-hidden="true">/</span><span>{% translate "Reading" %}</span></nav>
 <div class="reading-layout">
     <article class="panel reading-article">
-        <div class="article-heading"><p class="eyebrow">Материал базы знаний</p><h1>{{ note.title }}</h1><p class="note-author"><a href="{% url 'profile' note.author.username %}">@{{ note.author.username }}</a><span aria-hidden="true">·</span><time datetime="{{ note.updated_at|date:'c' }}">Обновлено {{ note.updated_at|date:"d.m.Y" }}</time></p>{% include "includes/visibility_badge.html" %}</div>
+        <div class="article-heading"><p class="eyebrow">{% translate "Knowledge Base article" %}</p><h1>{{ note.title }}</h1><p class="note-author"><a href="{% url 'profile' note.author.username %}">@{{ note.author.username }}</a><span aria-hidden="true">·</span><time datetime="{{ note.updated_at|date:'c' }}">{% blocktranslate with date=note.updated_at|date:"SHORT_DATE_FORMAT" %}Updated {{ date }}{% endblocktranslate %}</time></p>{% include "includes/visibility_badge.html" %}</div>
         <div class="content">{{ note.content|linebreaks }}</div>
         <div class="article-tags">{% include "includes/note_tags.html" %}</div>
     </article>
-    <aside class="side-column reading-rail" aria-label="Информация о заметке">
-        <section class="panel rail-panel"><p class="eyebrow">О материале</p><h2>Активность</h2>
-            <dl class="article-metrics"><div><dt>Рейтинг</dt><dd>{{ note.vote_score|stringformat:"+d" }}</dd></div><div><dt>Просмотры</dt><dd>{{ note.view_count }}</dd></div><div><dt>Комментарии</dt><dd>{{ note.comments_count }}</dd></div></dl>
+    <aside class="side-column reading-rail" aria-label="{% translate "Note information" %}">
+        <section class="panel rail-panel"><p class="eyebrow">{% translate "About this material" %}</p><h2>{% translate "Activity" %}</h2>
+            <dl class="article-metrics"><div><dt>{% translate "Rating" %}</dt><dd>{{ note.vote_score|stringformat:"+d" }}</dd></div><div><dt>{% translate "Views" %}</dt><dd>{{ note.view_count }}</dd></div><div><dt>{% translate "Comments" %}</dt><dd>{{ note.comments_count }}</dd></div></dl>
             {% if user.is_authenticated %}
-                <div class="vote-actions" role="group" aria-label="Оценка материала">
-                    <form method="post" action="{% url 'votes:vote' note.slug %}">{% csrf_token %}<input type="hidden" name="value" value="1"><button type="submit" class="button-secondary" aria-pressed="{% if viewer_vote == 1 %}true{% else %}false{% endif %}">+1 Полезно</button></form>
-                    <form method="post" action="{% url 'votes:vote' note.slug %}">{% csrf_token %}<input type="hidden" name="value" value="-1"><button type="submit" class="button-secondary" aria-pressed="{% if viewer_vote == -1 %}true{% else %}false{% endif %}">−1 Не помогло</button></form>
+                <div class="vote-actions" role="group" aria-label="{% translate "Vote on this material" %}">
+                    <form method="post" action="{% url 'votes:vote' note.slug %}">{% csrf_token %}<input type="hidden" name="value" value="1"><button type="submit" class="button-secondary" aria-pressed="{% if viewer_vote == 1 %}true{% else %}false{% endif %}">{% translate "+1 Helpful" %}</button></form>
+                    <form method="post" action="{% url 'votes:vote' note.slug %}">{% csrf_token %}<input type="hidden" name="value" value="-1"><button type="submit" class="button-secondary" aria-pressed="{% if viewer_vote == -1 %}true{% else %}false{% endif %}">{% translate "−1 Not helpful" %}</button></form>
                 </div>
-                {% if favorite_exists %}<form class="favorite-action" method="post" action="{% url 'favorites:remove' note.slug %}">{% csrf_token %}<button type="submit" class="button-secondary" aria-pressed="true" aria-label="Избранное">★ В избранном</button></form>{% else %}<form class="favorite-action" method="post" action="{% url 'favorites:add' note.slug %}">{% csrf_token %}<button type="submit" class="button-secondary" aria-pressed="false" aria-label="Избранное">☆ В избранное</button></form>{% endif %}
-            {% else %}<a class="button-link button-secondary full-width" href="{% url 'accounts:login' %}?next={{ note.get_absolute_url|urlencode }}">Войти для оценки</a>{% endif %}
+                {% if favorite_exists %}<form class="favorite-action" method="post" action="{% url 'favorites:remove' note.slug %}">{% csrf_token %}<button type="submit" class="button-secondary" aria-pressed="true" aria-label="{% translate "Favorites" %}">{% translate "★ In favorites" %}</button></form>{% else %}<form class="favorite-action" method="post" action="{% url 'favorites:add' note.slug %}">{% csrf_token %}<button type="submit" class="button-secondary" aria-pressed="false" aria-label="{% translate "Favorites" %}">{% translate "☆ Add to favorites" %}</button></form>{% endif %}
+            {% else %}<a class="button-link button-secondary full-width" href="{% url 'accounts:login' %}?next={{ note.get_absolute_url|urlencode }}">{% translate "Sign in to vote" %}</a>{% endif %}
         </section>
-        <section class="panel rail-panel"><p class="eyebrow">Сведения</p><h2>Публикация</h2>
-            <dl class="article-facts"><div><dt>Автор</dt><dd><a href="{% url 'profile' note.author.username %}">@{{ note.author.username }}</a></dd></div><div><dt>Создано</dt><dd><time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"d.m.Y H:i" }}</time></dd></div><div><dt>Обновлено</dt><dd><time datetime="{{ note.updated_at|date:'c' }}">{{ note.updated_at|date:"d.m.Y H:i" }}</time></dd></div><div><dt>Видимость</dt><dd>{% include "includes/visibility_badge.html" %}</dd></div></dl>
+        <section class="panel rail-panel"><p class="eyebrow">{% translate "Details" %}</p><h2>{% translate "Publication" %}</h2>
+            <dl class="article-facts"><div><dt>{% translate "Author" %}</dt><dd><a href="{% url 'profile' note.author.username %}">@{{ note.author.username }}</a></dd></div><div><dt>{% translate "Created" %}</dt><dd><time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"SHORT_DATETIME_FORMAT" }}</time></dd></div><div><dt>{% translate "Updated" %}</dt><dd><time datetime="{{ note.updated_at|date:'c' }}">{{ note.updated_at|date:"SHORT_DATETIME_FORMAT" }}</time></dd></div><div><dt>{% translate "Visibility" %}</dt><dd>{% include "includes/visibility_badge.html" %}</dd></div></dl>
         </section>
-        {% if user == note.author %}<section class="panel rail-panel author-tools"><h2>Управление</h2><a class="button-link full-width" href="{% url 'notes:edit' note.slug %}">Редактировать заметку</a><a class="danger-link" href="{% url 'notes:delete' note.slug %}">Удалить заметку</a></section>{% endif %}
+        {% if user == note.author %}<section class="panel rail-panel author-tools"><h2>{% translate "Manage" %}</h2><a class="button-link full-width" href="{% url 'notes:edit' note.slug %}">{% translate "Edit note" %}</a><a class="danger-link" href="{% url 'notes:delete' note.slug %}">{% translate "Delete this note" %}</a></section>{% endif %}
     </aside>
     <section class="panel discussion" id="comments" aria-labelledby="comments-heading">
-        <div class="section-heading"><h2 id="comments-heading">Обсуждение</h2><span class="result-count">{{ note.comments_count }} комм.</span></div>
-        {% if user.is_authenticated %}<form method="post" class="stack compact-stack comment-compose">{% csrf_token %}{{ comment_form.non_field_errors }}{% include "includes/form_field.html" with field=comment_form.text %}<div class="actions-row"><button type="submit">Добавить комментарий</button></div></form>
-        {% else %}<p class="inline-callout"><a href="{% url 'accounts:login' %}?next={{ note.get_absolute_url|urlencode }}">Войдите</a>, чтобы участвовать в обсуждении.</p>{% endif %}
+        <div class="section-heading"><h2 id="comments-heading">{% translate "Discussion" %}</h2><span class="result-count">{% blocktranslate count count=note.comments_count %}{{ count }} comment{% plural %}{{ count }} comments{% endblocktranslate %}</span></div>
+        {% if user.is_authenticated %}<form method="post" class="stack compact-stack comment-compose">{% csrf_token %}{{ comment_form.non_field_errors }}{% include "includes/form_field.html" with field=comment_form.text %}<div class="actions-row"><button type="submit">{% translate "Add comment" %}</button></div></form>
+        {% else %}<p class="inline-callout">{% url 'accounts:login' as login_url %}{% blocktranslate with next=note.get_absolute_url|urlencode %}<a href="{{ login_url }}?next={{ next }}">Sign in</a> to join the discussion.{% endblocktranslate %}</p>{% endif %}
         <div class="comment-list">
             {% for comment in comment_page %}<article class="comment" id="comment-{{ comment.pk }}">
-                <p class="note-author"><a href="{% url 'profile' comment.author.username %}">@{{ comment.author.username }}</a><span aria-hidden="true">·</span><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"d.m.Y H:i" }}</time></p><p{% if comment.is_deleted %} class="meta"{% endif %}>{{ comment.display_text|linebreaksbr }}</p>
-                {% if user.is_authenticated and not comment.is_deleted %}{% if user == comment.author or user.is_staff %}<div class="actions-row"><a class="button-link button-secondary button-small" href="{% url 'comments:edit' comment.pk %}">Редактировать</a><form method="post" action="{% url 'comments:delete' comment.pk %}">{% csrf_token %}<button class="button-danger-outline button-small" type="submit">Удалить</button></form></div>{% endif %}{% endif %}
-            </article>{% empty %}<div class="empty-state empty-state--small"><h3>Комментариев пока нет</h3><p>Здесь появятся вопросы и дополнения к заметке.</p></div>{% endfor %}
+                <p class="note-author"><a href="{% url 'profile' comment.author.username %}">@{{ comment.author.username }}</a><span aria-hidden="true">·</span><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"SHORT_DATETIME_FORMAT" }}</time></p><p{% if comment.is_deleted %} class="meta"{% endif %}>{% if comment.is_deleted %}{% translate "Comment deleted." %}{% else %}{{ comment.text|linebreaksbr }}{% endif %}</p>
+                {% if user.is_authenticated and not comment.is_deleted %}{% if user == comment.author or user.is_staff %}<div class="actions-row"><a class="button-link button-secondary button-small" href="{% url 'comments:edit' comment.pk %}">{% translate "Edit" %}</a><form method="post" action="{% url 'comments:delete' comment.pk %}">{% csrf_token %}<button class="button-danger-outline button-small" type="submit">{% translate "Delete" %}</button></form></div>{% endif %}{% endif %}
+            </article>{% empty %}<div class="empty-state empty-state--small"><h3>{% translate "No comments yet" %}</h3><p>{% translate "Questions and additions to the note will appear here." %}</p></div>{% endfor %}
         </div>
-        {% if comment_page.has_other_pages %}<nav class="pagination" aria-label="Страницы комментариев">
-            {% if comment_page.has_previous %}<a class="button-link button-secondary" href="{% querystring comments_page=comment_page.previous_page_number %}#comments">← Назад</a>{% else %}<span></span>{% endif %}<span aria-current="page">{{ comment_page.number }} из {{ comment_page.paginator.num_pages }}</span>{% if comment_page.has_next %}<a class="button-link button-secondary" href="{% querystring comments_page=comment_page.next_page_number %}#comments">Вперёд →</a>{% else %}<span></span>{% endif %}
+        {% if comment_page.has_other_pages %}<nav class="pagination" aria-label="{% translate "Comment pages" %}">
+            {% if comment_page.has_previous %}<a class="button-link button-secondary" href="{% querystring comments_page=comment_page.previous_page_number %}#comments">{% translate "← Back" %}</a>{% else %}<span></span>{% endif %}<span aria-current="page">{% blocktranslate with number=comment_page.number total=comment_page.paginator.num_pages %}{{ number }} of {{ total }}{% endblocktranslate %}</span>{% if comment_page.has_next %}<a class="button-link button-secondary" href="{% querystring comments_page=comment_page.next_page_number %}#comments">{% translate "Next →" %}</a>{% else %}<span></span>{% endif %}
         </nav>{% endif %}
     </section>
 </div>

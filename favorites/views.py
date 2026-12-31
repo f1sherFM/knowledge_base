@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 
@@ -25,7 +26,7 @@ class FavoriteListView(LoginRequiredMixin, SearchPaginationMixin, ListView):
 def favorite_create_view(request, slug):
     note = get_object_or_404(notes_visible_to(request.user), slug=slug)
     add_to_favorites(note=note, user=request.user)
-    messages.success(request, "Заметка добавлена в избранное.")
+    messages.success(request, _("Note added to favorites."))
     return redirect(note.get_absolute_url())
 
 
@@ -34,5 +35,5 @@ def favorite_create_view(request, slug):
 def favorite_delete_view(request, slug):
     note = get_object_or_404(notes_visible_to(request.user), slug=slug)
     remove_from_favorites(note=note, user=request.user)
-    messages.success(request, "Заметка удалена из избранного.")
+    messages.success(request, _("Note removed from favorites."))
     return redirect(note.get_absolute_url())

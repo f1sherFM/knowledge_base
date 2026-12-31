@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Удаление заметки · Knowledge Base{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Delete note" %} · {% translate "Knowledge Base" %}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Путь"><a href="{{ object.get_absolute_url }}">Заметка</a><span aria-hidden="true">/</span><span>Удаление</span></nav>
-<section class="panel narrow danger-panel"><p class="eyebrow">Необратимое действие</p><h1>Удалить заметку?</h1><p class="deletion-title">{{ object.title }}</p><p>Заметка, её комментарии и оценки будут удалены. Отменить это действие нельзя.</p><form method="post" class="actions-row">{% csrf_token %}<a class="button-link button-secondary" href="{{ object.get_absolute_url }}">Отмена</a><button class="button-danger" type="submit">Подтвердить удаление</button></form></section>
+<nav class="breadcrumb" aria-label="{% translate "Breadcrumb" %}"><a href="{{ object.get_absolute_url }}">{% translate "Note" %}</a><span aria-hidden="true">/</span><span>{% translate "Deletion" %}</span></nav>
+<section class="panel narrow danger-panel"><p class="eyebrow">{% translate "Irreversible action" %}</p><h1>{% translate "Delete this note?" %}</h1><p class="deletion-title">{{ object.title }}</p><p>{% translate "The note, its comments and votes will be deleted. This cannot be undone." %}</p><form method="post" class="actions-row">{% csrf_token %}<a class="button-link button-secondary" href="{{ object.get_absolute_url }}">{% translate "Cancel" %}</a><button class="button-danger" type="submit">{% translate "Confirm deletion" %}</button></form></section>
 {% endblock %}

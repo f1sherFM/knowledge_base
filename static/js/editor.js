@@ -6,7 +6,7 @@ if (editor) {
     const counter = editor.querySelector("[data-editor-count]");
     if (content && counter) {
         const update = () => {
-            counter.textContent = `${[...content.value].length.toLocaleString("ru-RU")} симв.`;
+            counter.textContent = `${[...content.value].length.toLocaleString(document.documentElement.lang)} ${counter.dataset.characterLabel}`;
         };
         content.addEventListener("input", update);
         counter.hidden = false;

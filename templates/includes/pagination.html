@@ -1,7 +1,8 @@
+{% load i18n %}
 {% if page_obj.has_other_pages %}
-    <nav class="pagination" aria-label="Страницы каталога">
-        {% if page_obj.has_previous %}<a class="button-link button-secondary" href="{% querystring page=page_obj.previous_page_number %}">← Назад</a>{% else %}<span></span>{% endif %}
-        <span aria-current="page">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-        {% if page_obj.has_next %}<a class="button-link button-secondary" href="{% querystring page=page_obj.next_page_number %}">Вперёд →</a>{% else %}<span></span>{% endif %}
+    <nav class="pagination" aria-label="{% translate "Catalog pages" %}">
+        {% if page_obj.has_previous %}<a class="button-link button-secondary" href="{% querystring page=page_obj.previous_page_number %}">{% translate "← Back" %}</a>{% else %}<span></span>{% endif %}
+        <span aria-current="page">{% blocktranslate with number=page_obj.number total=page_obj.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+        {% if page_obj.has_next %}<a class="button-link button-secondary" href="{% querystring page=page_obj.next_page_number %}">{% translate "Next →" %}</a>{% else %}<span></span>{% endif %}
     </nav>
 {% endif %}

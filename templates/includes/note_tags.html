@@ -1,3 +1,4 @@
-<div class="tag-row" aria-label="Теги">
-    {% for tag in note.tags.all %}<a class="tag" href="{% url 'tags:detail' tag.slug %}">#{{ tag.name }}</a>{% empty %}<span class="meta">Без тегов</span>{% endfor %}
+{% load i18n %}
+<div class="tag-row" aria-label="{% translate "Tags" %}">
+    {% for tag in note.tags.all %}<a class="tag" href="{% url 'tags:detail' tag.slug %}">#{{ tag.name }}</a>{% empty %}<span class="meta">{% translate "No tags" %}</span>{% endfor %}
 </div>

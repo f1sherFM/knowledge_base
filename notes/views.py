@@ -6,6 +6,7 @@ from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils.http import urlencode
+from django.utils.translation import gettext as _
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from comments.forms import CommentForm
@@ -14,7 +15,7 @@ from core.catalog import SearchPaginationMixin
 from core.selectors import notes_visible_to
 from favorites.models import Favorite
 from notes.forms import NoteForm
-from notes.models import Note
+from notes.models import Note, SlugAllocationConflict
 from votes.models import Vote
 
 
@@ -37,7 +38,7 @@ class AuthorRequiredMixin(UserPassesTestMixin):
         return self.get_object().author == self.request.user
 
     def handle_no_permission(self):
-        messages.error(self.request, "Недостаточно прав для этого действия.")
+        messages.error(self.request, _("You do not have permission for this action."))
         return redirect("notes:detail", slug=self.kwargs["slug"])
 
 
@@ -55,7 +56,7 @@ class NoteDetailView(DetailView):
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
         if not request.user.is_authenticated:
-            messages.error(request, "Только авторизованные пользователи могут комментировать.")
+            messages.error(request, _("Only signed-in users can comment."))
             login_url = str(reverse_lazy("accounts:login"))
             next_query = urlencode({"next": self.object.get_absolute_url()})
             return redirect(f"{login_url}?{next_query}")
@@ -67,7 +68,7 @@ class NoteDetailView(DetailView):
                 author=request.user,
                 text=form.cleaned_data["text"],
             )
-            messages.success(request, "Комментарий добавлен.")
+            messages.success(request, _("Comment added."))
             return redirect(self.object.get_absolute_url())
 
         context = self.get_context_data(object=self.object)
@@ -106,10 +107,13 @@ class NoteCreateView(LoginRequiredMixin, CreateView):
         form.instance.author = self.request.user
         try:
             response = super().form_valid(form)
+        except SlugAllocationConflict:
+            form.add_error(None, _("Could not assign a note address. Please save again."))
+            return self.form_invalid(form)
         except ValidationError as exc:
             form.add_error(None, exc.messages)
             return self.form_invalid(form)
-        messages.success(self.request, "Заметка создана.")
+        messages.success(self.request, _("Note created."))
         return response
 
     def get_success_url(self):
@@ -132,10 +136,13 @@ class NoteUpdateView(LoginRequiredMixin, AuthorRequiredMixin, UpdateView):
         form.instance.author = self.request.user
         try:
             response = super().form_valid(form)
+        except SlugAllocationConflict:
+            form.add_error(None, _("Could not assign a note address. Please save again."))
+            return self.form_invalid(form)
         except ValidationError as exc:
             form.add_error(None, exc.messages)
             return self.form_invalid(form)
-        messages.success(self.request, "Заметка обновлена.")
+        messages.success(self.request, _("Note updated."))
         return response
 
     def get_success_url(self):
@@ -153,5 +160,5 @@ class NoteDeleteView(LoginRequiredMixin, AuthorRequiredMixin, DeleteView):
         return Note.objects.with_related()
 
     def form_valid(self, form):
-        messages.success(self.request, "Заметка удалена.")
+        messages.success(self.request, _("Note deleted."))
         return super().form_valid(form)

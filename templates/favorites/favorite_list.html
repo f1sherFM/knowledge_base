@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Избранное · Knowledge Base{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Favorites" %} · {% translate "Knowledge Base" %}{% endblock %}
 {% block content %}
-<header class="page-heading"><div><p class="eyebrow">Библиотека / Личное</p><h1>Избранное</h1><p class="lead">Материалы, к которым вы хотите вернуться.</p></div><a class="button-link button-secondary" href="{% url 'notes:list' %}">Найти заметки</a></header>
-{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading='Сохранённые заметки' empty_title='Избранных заметок пока нет' empty_text='Откройте заметку из каталога и добавьте её в избранное.' %}
+<header class="page-heading"><div><p class="eyebrow">{% translate "Library / Personal" %}</p><h1>{% translate "Favorites" %}</h1><p class="lead">{% translate "Materials you want to revisit." %}</p></div><a class="button-link button-secondary" href="{% url 'notes:list' %}">{% translate "Find notes" %}</a></header>
+{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading=_("Saved notes") empty_title=_("No favorite notes yet") empty_text=_("Open a note from the catalog and add it to your favorites.") %}
 {% endblock %}

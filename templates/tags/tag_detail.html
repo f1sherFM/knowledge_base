@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Тег #{{ tag.name }} · Knowledge Base{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Tag" %} #{{ tag.name }} · {% translate "Knowledge Base" %}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Путь"><a href="{% url 'notes:list' %}">Заметки</a><span aria-hidden="true">/</span><span>Тег</span></nav>
-<header class="page-heading"><div><p class="eyebrow">Тематическая подборка</p><h1>#{{ tag.name }}</h1><p class="lead">Доступные материалы по этой теме.</p></div></header>
-{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading='Заметки по тегу' empty_title='По этому тегу заметок нет' %}
+<nav class="breadcrumb" aria-label="{% translate "Breadcrumb" %}"><a href="{% url 'notes:list' %}">{% translate "Notes" %}</a><span aria-hidden="true">/</span><span>{% translate "Tag" %}</span></nav>
+<header class="page-heading"><div><p class="eyebrow">{% translate "Topic collection" %}</p><h1>#{{ tag.name }}</h1><p class="lead">{% translate "Available materials on this topic." %}</p></div></header>
+{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading=_("Notes by tag") empty_title=_("No notes with this tag") %}
 {% endblock %}

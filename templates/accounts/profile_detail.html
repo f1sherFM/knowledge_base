@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Профиль {{ profile_user.username }} · Knowledge Base{% endblock %}
+{% load i18n %}
+{% block title %}{% blocktranslate with username=profile_user.username %}Profile {{ username }}{% endblocktranslate %} · {% translate "Knowledge Base" %}{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Путь"><a href="{% url 'notes:list' %}">Заметки</a><span aria-hidden="true">/</span><span>Профиль</span></nav>
-<header class="page-heading profile-heading"><div><p class="eyebrow">Автор материалов</p><h1>@{{ profile_user.username }}</h1><p class="lead">{{ profile_user.profile.bio|default:"Профиль пока без описания." }}</p></div>{% if user == profile_user %}<a class="button-link" href="{% url 'notes:create' %}">+ Создать заметку</a>{% endif %}</header>
-{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading='Материалы автора' %}
+<nav class="breadcrumb" aria-label="{% translate "Breadcrumb" %}"><a href="{% url 'notes:list' %}">{% translate "Notes" %}</a><span aria-hidden="true">/</span><span>{% translate "Profile" %}</span></nav>
+<header class="page-heading profile-heading"><div><p class="eyebrow">{% translate "Content author" %}</p><h1>@{{ profile_user.username }}</h1><p class="lead">{{ profile_user.profile.bio|default:_("This profile has no bio yet.") }}</p></div>{% if user == profile_user %}<a class="button-link" href="{% url 'notes:create' %}">{% translate "+ Create note" %}</a>{% endif %}</header>
+{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading=_("Author's materials") %}
 {% endblock %}

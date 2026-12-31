@@ -1,1 +1,2 @@
-{% if note.is_public %}<span class="visibility-badge visibility-badge--public">Публичная</span>{% else %}<span class="visibility-badge visibility-badge--private">Приватная</span>{% endif %}
+{% load i18n %}
+{% if note.is_public %}<span class="visibility-badge visibility-badge--public">{% translate "Public" %}</span>{% else %}<span class="visibility-badge visibility-badge--private">{% translate "Private" %}</span>{% endif %}

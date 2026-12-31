@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django.views.generic import UpdateView
 
@@ -15,7 +16,7 @@ class CommentAuthorOrStaffMixin(UserPassesTestMixin):
         return comment.author == self.request.user or self.request.user.is_staff
 
     def handle_no_permission(self):
-        messages.error(self.request, "Недостаточно прав для комментария.")
+        messages.error(self.request, _("You do not have permission to modify this comment."))
         return redirect("notes:detail", slug=self.kwargs.get("slug") or self.get_object().note.slug)
 
 
@@ -28,20 +29,20 @@ class CommentUpdateView(LoginRequiredMixin, CommentAuthorOrStaffMixin, UpdateVie
         return visible_comments(self.request.user)
 
     def get_success_url(self):
-        messages.success(self.request, "Комментарий обновлен.")
+        messages.success(self.request, _("Comment updated."))
         return self.object.note.get_absolute_url()
 
     def get(self, request, *args, **kwargs):
         comment = self.get_object()
         if comment.is_deleted:
-            messages.error(request, "Удаленный комментарий нельзя редактировать.")
+            messages.error(request, _("A deleted comment cannot be edited."))
             return redirect(comment.note.get_absolute_url())
         return super().get(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
         comment = self.get_object()
         if comment.is_deleted:
-            messages.error(request, "Удаленный комментарий нельзя редактировать.")
+            messages.error(request, _("A deleted comment cannot be edited."))
             return redirect(comment.note.get_absolute_url())
         return super().post(request, *args, **kwargs)
 
@@ -59,9 +60,9 @@ def comment_delete_view(request, pk):
     if not request.user.is_authenticated or (
         comment.author != request.user and not request.user.is_staff
     ):
-        messages.error(request, "Недостаточно прав для комментария.")
+        messages.error(request, _("You do not have permission to modify this comment."))
         return redirect(comment.note.get_absolute_url())
 
     comment.soft_delete()
-    messages.success(request, "Комментарий удален.")
+    messages.success(request, _("Comment deleted."))
     return redirect(comment.note.get_absolute_url())

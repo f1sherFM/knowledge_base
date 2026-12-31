@@ -68,3 +68,26 @@ KB_TEST_BROWSER=1 KB_BROWSER_SCREENSHOTS=/tmp/kb-preview pytest -q notes/test_na
 индексирование, синхронизация учётных записей между продуктами и тёмная тема не
 включены: они меняют контракты либо нарушают ограничения простого ядра. Контракт
 JSON, маршруты, схема базы и действующие настройки развёртывания не изменены.
+
+## Russian and English localization
+
+Knowledge Base supports both complete public/owner UI languages from one codebase. The shared
+NANDE top bar offers RU/EN with native CSRF-protected POST buttons. The first request uses browser
+language preferences (Russian is the deployment fallback); an explicit choice is retained in the
+language cookie, and ecosystem links carry only the selected language to the configured destination.
+The language selector preserves the current local path and search filters without allowing foreign
+redirects or replaying a stale `lang` query. Existing route names and user authentication are unchanged.
+
+English is the source language; the Russian PO/MO catalog includes translated navigation, editorial
+pages, discovery filters, pagination, authentication, form labels and validation, flash messages,
+editor character display, errors, date formats and grammatical comment counts. User-authored note
+content, tags and usernames are not translated. API fields, error payloads, machine endpoints and
+stored values are unchanged. Custom operator admin form/list labels are localized without database
+migrations; historical model metadata and admin model headings remain unchanged for compatibility.
+
+To edit the translation, update `locale/ru/LC_MESSAGES/django.po` and compile/check it using
+`python scripts/check_locales.py --compile --audit-marked`. CI checks all marked strings, placeholder
+and plural consistency, and parity with the committed `.mo`. Unit and browser tests cover explicit
+selection, browser negotiation, reloading, safe redirects, localized forms, no-JavaScript operation,
+private-note boundaries and layouts at 320/1440 px in both languages; the original viewport and
+interaction suites also remain enabled. Save an in-progress editor draft before switching languages.

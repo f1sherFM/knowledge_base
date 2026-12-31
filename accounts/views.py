@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model, login
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
+from django.utils.translation import gettext as _
 from django.views.generic import CreateView, DetailView
 
 from accounts.forms import SignupForm
@@ -20,7 +21,7 @@ class SignupView(CreateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         login(self.request, self.object)
-        messages.success(self.request, "Аккаунт создан.")
+        messages.success(self.request, _("Account created."))
         return response
 
 

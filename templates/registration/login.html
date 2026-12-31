@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Вход · Knowledge Base{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Login" %} · {% translate "Knowledge Base" %}{% endblock %}
 {% block content %}
-<section class="panel narrow auth-panel"><p class="eyebrow">Knowledge Base</p><h1>Вход в аккаунт</h1><p class="lead">Откройте личные заметки и сохранённые материалы.</p><form method="post" class="stack">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% if form.non_field_errors %}<div role="alert" class="form-alert">{{ form.non_field_errors }}</div>{% endif %}{% for field in form.visible_fields %}{% include "includes/form_field.html" %}{% endfor %}<button class="full-width" type="submit">Войти</button></form><p class="caption">Нет аккаунта? <a href="{% url 'accounts:signup' %}">Зарегистрироваться</a></p></section>
+<section class="panel narrow auth-panel"><p class="eyebrow">{% translate "Knowledge Base" %}</p><h1>{% translate "Sign in to your account" %}</h1><p class="lead">{% translate "Open your private notes and saved materials." %}</p><form method="post" class="stack">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% if form.non_field_errors %}<div role="alert" class="form-alert">{{ form.non_field_errors }}</div>{% endif %}{% for field in form.visible_fields %}{% include "includes/form_field.html" %}{% endfor %}<button class="full-width" type="submit">{% translate "Sign in" %}</button></form><p class="caption">{% translate "No account?" %} <a href="{% url 'accounts:signup' %}">{% translate "Register" %}</a></p></section>
 {% endblock %}

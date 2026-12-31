@@ -3,6 +3,7 @@ from __future__ import annotations
 from django.core.exceptions import ValidationError
 from django.db.models import Model
 from django.utils.text import slugify
+from django.utils.translation import gettext as _
 
 
 def generate_unique_slug(
@@ -41,12 +42,16 @@ def parse_tag_names(raw_value: str | list[str]) -> list[str]:
     return result
 
 
-def validate_tag_names(raw_value: str | list[str]) -> list[str]:
+def validate_tag_names(raw_value: str | list[str], *, localize: bool = False) -> list[str]:
     from tags.models import Tag
 
     names = parse_tag_names(raw_value)
     max_length = Tag._meta.get_field("name").max_length
     if any(len(name) > max_length for name in names):
+        if localize:
+            raise ValidationError(
+                _("Tag names must not exceed %(limit)s characters.") % {"limit": max_length}
+            )
         raise ValidationError(f"Название тега должно содержать не более {max_length} символов.")
     return names
 

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Каталог · Knowledge Base{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Catalog" %} · {% translate "Knowledge Base" %}{% endblock %}
 {% block content %}
-<header class="page-heading"><div><p class="eyebrow">Библиотека / Каталог</p><h1>Заметки</h1><p class="lead">Фильтруйте доступные материалы и находите нужное решение.</p></div>{% if user.is_authenticated %}<a class="button-link" href="{% url 'notes:create' %}">+ Создать заметку</a>{% endif %}</header>
-{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading='Каталог заметок' empty_create=True %}
+<header class="page-heading"><div><p class="eyebrow">{% translate "Library / Catalog" %}</p><h1>{% translate "Notes" %}</h1><p class="lead">{% translate "Filter available materials and find the right solution." %}</p></div>{% if user.is_authenticated %}<a class="button-link" href="{% url 'notes:create' %}">{% translate "+ Create note" %}</a>{% endif %}</header>
+{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading=_("Note catalog") empty_create=True %}
 {% endblock %}

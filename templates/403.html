@@ -1,0 +1,3 @@
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% translate "Access denied" %} · NANDE</title></head><body style="font: 1rem system-ui; margin: 2rem; color: #18212f; background: #f5f6f7;"><main><p>NANDE · 403</p><h1>{% translate "Access denied" %}</h1><p>{% translate "You do not have permission to access this page." %}</p><a href="{% url 'notes:home' %}">{% translate "Return home" %}</a></main></body></html>
