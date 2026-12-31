@@ -1,0 +1,12 @@
+{% load i18n %}
+<form method="get" class="catalog-controls" role="search" aria-label="{% translate "Search catalog" %}">
+    <div class="field catalog-search"><label for="catalog-q">{% translate "Search notes" %}</label><input id="catalog-q" type="search" name="q" value="{{ query }}" placeholder="{% translate "Title, text, tag…" %}"></div>
+    <div class="field"><label for="catalog-scope">{% translate "Visibility" %}</label><select id="catalog-scope" name="scope">
+        <option value="all" {% if catalog.scope == 'all' %}selected{% endif %}>{% translate "All visible" %}</option><option value="public" {% if catalog.scope == 'public' %}selected{% endif %}>{% translate "Public notes" %}</option>
+        {% if user.is_authenticated %}<option value="mine" {% if catalog.scope == 'mine' %}selected{% endif %}>{% translate "My notes" %}</option><option value="private" {% if catalog.scope == 'private' %}selected{% endif %}>{% translate "My private notes" %}</option>{% endif %}
+    </select></div>
+    <div class="field"><label for="catalog-sort">{% translate "Sort by" %}</label><select id="catalog-sort" name="sort">
+        <option value="recent" {% if catalog.sort == 'recent' %}selected{% endif %}>{% translate "Newest first" %}</option><option value="updated" {% if catalog.sort == 'updated' %}selected{% endif %}>{% translate "Recently updated" %}</option><option value="top" {% if catalog.sort == 'top' %}selected{% endif %}>{% translate "Top rated" %}</option>
+    </select></div>
+    <div class="catalog-actions"><button type="submit">{% translate "Search" %}</button>{% if catalog.filtered or catalog.sort != 'recent' %}<a class="button-link button-secondary" href="{{ request.path }}">{% translate "Reset" %}</a>{% endif %}</div>
+</form>

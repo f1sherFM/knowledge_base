@@ -1,34 +1,7 @@
 {% extends "base.html" %}
-
-{% block title %}Все заметки{% endblock %}
-
+{% load i18n %}
+{% block title %}{% translate "Catalog" %} · {% translate "Knowledge Base" %}{% endblock %}
 {% block content %}
-<section class="panel">
-    <h1>Заметки</h1>
-    <form method="get" class="search-row">
-        <input type="search" name="q" value="{{ query }}" placeholder="Поиск по заметкам">
-        <button type="submit">Найти</button>
-    </form>
-
-    {% for note in notes %}
-        <article class="note-card">
-            <h2><a href="{{ note.get_absolute_url }}">{{ note.title }}</a></h2>
-            <p>{{ note.content|truncatechars:220 }}</p>
-            <p class="meta">
-                @{{ note.author.username }} · {{ note.created_at|date:"d.m.Y H:i" }} ·
-                {% if note.is_public %}Публичная{% else %}Приватная{% endif %} ·
-                комментариев {{ note.comments_count }} · рейтинг {{ note.vote_score }}
-            </p>
-            <div class="tag-row">
-                {% for tag in note.tags.all %}
-                    <a class="tag" href="{% url 'tags:detail' tag.slug %}">#{{ tag.name }}</a>
-                {% endfor %}
-            </div>
-        </article>
-    {% empty %}
-        <p>Ничего не найдено.</p>
-    {% endfor %}
-
-    {% include "includes/pagination.html" %}
-</section>
+<header class="page-heading"><div><p class="eyebrow">{% translate "Library / Catalog" %}</p><h1>{% translate "Notes" %}</h1><p class="lead">{% translate "Filter available materials and find the right solution." %}</p></div>{% if user.is_authenticated %}<a class="button-link" href="{% url 'notes:create' %}">{% translate "+ Create note" %}</a>{% endif %}</header>
+{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading=_("Note catalog") empty_create=True %}
 {% endblock %}

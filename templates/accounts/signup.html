@@ -1,14 +1,6 @@
 {% extends "base.html" %}
-
-{% block title %}Регистрация{% endblock %}
-
+{% load i18n %}
+{% block title %}{% translate "Sign up" %} · {% translate "Knowledge Base" %}{% endblock %}
 {% block content %}
-<section class="panel narrow">
-    <h1>Регистрация</h1>
-    <form method="post" class="stack">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Создать аккаунт</button>
-    </form>
-</section>
+<section class="panel narrow auth-panel"><p class="eyebrow">{% translate "Knowledge Base" %}</p><h1>{% translate "Create an account" %}</h1><p class="lead">{% translate "Save your solutions and share knowledge." %}</p><form method="post" class="stack">{% csrf_token %}{% if form.non_field_errors %}<div role="alert" class="form-alert">{{ form.non_field_errors }}</div>{% endif %}{% for field in form.visible_fields %}{% include "includes/form_field.html" %}{% endfor %}<button class="full-width" type="submit">{% translate "Create account" %}</button></form><p class="caption">{% translate "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a></p></section>
 {% endblock %}

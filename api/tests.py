@@ -124,3 +124,59 @@ def test_hidden_tag_returns_404_api(user_factory, note_factory):
     response = client.get(f"/api/tags/{note.tags.get().slug}/notes/")
 
     assert response.status_code == 404
+
+
+@pytest.mark.django_db
+def test_jwt_bearer_preserves_note_contract_and_visibility(user_factory, note_factory):
+    owner = user_factory(username="schema-owner")
+    outsider = user_factory(username="schema-outsider")
+    public = note_factory(author=owner, title="Public reference")
+    private = note_factory(author=owner, title="Private draft", is_public=False)
+    api = APIClient()
+
+    tokens = api.post(
+        "/api/auth/token/",
+        {"username": owner.username, "password": "StrongPass123!"},
+        format="json",
+    )
+    assert tokens.status_code == 200 and set(tokens.data) == {"access", "refresh"}
+    refresh = api.post(
+        "/api/auth/token/refresh/", {"refresh": tokens.data["refresh"]}, format="json"
+    )
+    assert refresh.status_code == 200 and set(refresh.data) == {"access"}
+    api.credentials(HTTP_AUTHORIZATION="Bearer " + refresh.data["access"])
+    notes = api.get("/api/notes/").json()
+    assert set(notes) == {"count", "next", "previous", "results"}
+    assert {row["slug"] for row in notes["results"]} == {public.slug, private.slug}
+    expected_fields = {
+        "id",
+        "title",
+        "slug",
+        "content",
+        "author",
+        "is_public",
+        "created_at",
+        "updated_at",
+        "view_count",
+        "comments_count",
+        "vote_score",
+        "tags",
+    }
+    detail = api.get(f"/api/notes/{private.slug}/").json()
+    assert set(detail) == expected_fields
+    assert detail["is_public"] is False and detail["author"]["id"] == owner.pk
+
+    api.credentials()
+    outsider_tokens = api.post(
+        "/api/auth/token/",
+        {"username": outsider.username, "password": "StrongPass123!"},
+        format="json",
+    )
+    assert outsider_tokens.status_code == 200
+    api.credentials(HTTP_AUTHORIZATION="Bearer " + outsider_tokens.data["access"])
+    assert api.get(f"/api/notes/{private.slug}/").status_code == 404
+    assert {row["slug"] for row in api.get("/api/notes/").json()["results"]} == {public.slug}
+    assert (
+        api.patch(f"/api/notes/{public.slug}/", {"title": "Denied"}, format="json").status_code
+        == 403
+    )

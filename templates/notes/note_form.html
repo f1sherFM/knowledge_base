@@ -1,14 +1,21 @@
 {% extends "base.html" %}
-
-{% block title %}{% if form.instance.pk %}Редактирование{% else %}Новая заметка{% endif %}{% endblock %}
-
+{% load i18n %}
+{% load static %}
+{% block title %}{% if form.instance.pk %}{% translate "Editing" %}{% else %}{% translate "New note" %}{% endif %} · {% translate "Knowledge Base" %}{% endblock %}
+{% block head %}<script src="{% static 'js/editor.js' %}" defer></script>{% endblock %}
 {% block content %}
-<section class="panel">
-    <h1>{% if form.instance.pk %}Редактирование заметки{% else %}Создание заметки{% endif %}</h1>
-    <form method="post" class="stack">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Сохранить</button>
-    </form>
-</section>
+<nav class="breadcrumb" aria-label="{% translate "Breadcrumb" %}"><a href="{% url 'notes:list' %}">{% translate "Notes" %}</a><span aria-hidden="true">/</span>{% if form.instance.pk %}<a href="{{ form.instance.get_absolute_url }}">{% translate "Reading" %}</a><span aria-hidden="true">/</span>{% endif %}<span>{% translate "Editor" %}</span></nav>
+<header class="page-heading"><div><p class="eyebrow">{% translate "Workspace / Editor" %}</p><h1>{% if form.instance.pk %}{% translate "Editing note" %}{% else %}{% translate "New note" %}{% endif %}</h1><p class="lead">{% translate "Save your solution so it is easy to revisit." %}</p></div><div class="actions-row editor-top-actions"><button form="note-editor-form" type="submit">{% translate "Save note" %}</button><a class="button-link button-secondary" href="{% if form.instance.pk %}{{ form.instance.get_absolute_url }}{% else %}{% url 'notes:list' %}{% endif %}">{% translate "Cancel" %}</a></div></header>
+<form method="post" class="editor-form" id="note-editor-form" data-note-editor>
+    {% csrf_token %}{% for field in form.hidden_fields %}{{ field }}{% if field.errors %}<div class="form-alert" role="alert">{{ field.errors }}</div>{% endif %}{% endfor %}
+    {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="editor-layout">
+        <section class="panel editor-main">{% include "includes/form_field.html" with field=form.title %}<div class="editor-content">{% include "includes/form_field.html" with field=form.content %}<output class="caption" data-editor-count data-character-label="{% translate "chars." %}" for="id_content" hidden>{% translate "0 characters" %}</output></div></section>
+        <aside class="side-column" aria-label="{% translate "Publication settings" %}">
+            <section class="panel rail-panel"><p class="eyebrow">{% translate "Organization" %}</p><h2>{% translate "Tags" %}</h2>{% include "includes/form_field.html" with field=form.tags_input %}<p class="caption">{% translate "For example: django, database, configuration." %}</p></section>
+            <section class="panel rail-panel"><p class="eyebrow">{% translate "Access" %}</p><h2>{% translate "Visibility" %}</h2><label class="visibility-control" for="{{ form.is_public.id_for_label }}">{{ form.is_public }}<span><strong>{% translate "Publish for everyone" %}</strong><small>{% translate "If unchecked, the note remains private." %}</small></span></label>{% if form.is_public.errors %}<div role="alert">{{ form.is_public.errors }}</div>{% endif %}<p class="caption">{% translate "Public material is immediately available to other readers. Do not publish secret information." %}</p></section>
+            <section class="panel rail-panel editor-mobile-actions"><h2>{% translate "Saving" %}</h2><p class="caption">{% translate "If there is an edit conflict, your entered text will remain in the form." %}</p><button class="full-width" type="submit">{% translate "Save note" %}</button><a class="button-link button-secondary full-width editor-cancel" href="{% if form.instance.pk %}{{ form.instance.get_absolute_url }}{% else %}{% url 'notes:list' %}{% endif %}">{% translate "Cancel" %}</a></section>
+        </aside>
+    </div>
+</form>
 {% endblock %}

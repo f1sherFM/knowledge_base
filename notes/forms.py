@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext_lazy as _
 
 from core.services import sync_note_tags, validate_tag_names
 from notes.models import Note
@@ -10,13 +11,14 @@ from notes.services import NoteEditConflict, update_note_fields
 class NoteForm(forms.ModelForm):
     tags_input = forms.CharField(
         required=False,
-        label="Теги",
-        help_text="Введите теги через запятую.",
+        label=_("Tags"),
+        help_text=_("Enter tags separated by commas."),
     )
 
     class Meta:
         model = Note
         fields = ("title", "content", "is_public", "tags_input")
+        labels = {"title": _("Title"), "content": _("Content"), "is_public": _("Public")}
         widgets = {
             "content": forms.Textarea(attrs={"rows": 12}),
         }
@@ -32,7 +34,7 @@ class NoteForm(forms.ModelForm):
             )
 
     def clean_tags_input(self):
-        return validate_tag_names(self.cleaned_data["tags_input"])
+        return validate_tag_names(self.cleaned_data["tags_input"], localize=True)
 
     def save(self, commit=True):
         note = super().save(commit=False)
@@ -53,7 +55,7 @@ class NoteForm(forms.ModelForm):
                 sync_note_tags(note, self.cleaned_data["tags_input"])
         except NoteEditConflict as exc:
             raise ValidationError(
-                "Заметка изменилась. Сохраните черновик отдельно и обновите страницу."
+                _("The note has changed. Save your draft separately and refresh the page.")
             ) from exc
         except ValidationError:
             if creating:

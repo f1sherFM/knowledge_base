@@ -1,0 +1,639 @@
+# Russian messages for NANDE Knowledge Base.
+msgid ""
+msgstr ""
+"Project-Id-Version: NANDE Knowledge Base 2.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 13:15+0000\n"
+"PO-Revision-Date: 2026-12-31 13:15+0000\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#, python-format
+msgid "%(number)s of %(total)s"
+msgstr "%(number)s из %(total)s"
+
+msgid "+ Create"
+msgstr "+ Создать"
+
+msgid "+ Create note"
+msgstr "+ Создать заметку"
+
+msgid "+1 Helpful"
+msgstr "+1 Полезно"
+
+msgid "0 characters"
+msgstr "0 символов"
+
+#, python-format
+msgid "<a href=\"%(login_url)s?next=%(next)s\">Sign in</a> to join the discussion."
+msgstr "<a href=\"%(login_url)s?next=%(next)s\">Войдите</a>, чтобы участвовать в обсуждении."
+
+msgid "A deleted comment cannot be edited."
+msgstr "Удаленный комментарий нельзя редактировать."
+
+msgid "About this material"
+msgstr "О материале"
+
+msgid "Access"
+msgstr "Доступ"
+
+msgid "Access denied"
+msgstr "Доступ запрещён"
+
+msgid "Account created."
+msgstr "Аккаунт создан."
+
+msgid "Activity"
+msgstr "Активность"
+
+msgid "Add comment"
+msgstr "Добавить комментарий"
+
+msgid "All visible"
+msgstr "Все доступные"
+
+msgid "Already have an account?"
+msgstr "Уже есть аккаунт?"
+
+msgid "Author"
+msgstr "Автор"
+
+msgid "Author's materials"
+msgstr "Материалы автора"
+
+msgid "Available materials on this topic."
+msgstr "Доступные материалы по этой теме."
+
+msgid "Available materials will appear here."
+msgstr "Здесь появятся доступные материалы."
+
+msgid "Avatar"
+msgstr "Аватар"
+
+msgid "Bad request"
+msgstr "Некорректный запрос"
+
+msgid "Base"
+msgstr "База"
+
+msgid "Bio"
+msgstr "О себе"
+
+msgid "Breadcrumb"
+msgstr "Путь"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Catalog"
+msgstr "Каталог"
+
+msgid "Catalog pages"
+msgstr "Страницы каталога"
+
+msgid "Comment added."
+msgstr "Комментарий добавлен."
+
+msgid "Comment deleted."
+msgstr "Комментарий удален."
+
+msgid "Comment pages"
+msgstr "Страницы комментариев"
+
+msgid "Comment updated."
+msgstr "Комментарий обновлен."
+
+msgid "Comments"
+msgstr "Комментарии"
+
+msgid "Confirm deletion"
+msgstr "Подтвердить удаление"
+
+msgid "Content"
+msgstr "Содержимое"
+
+msgid "Content author"
+msgstr "Автор материалов"
+
+msgid "Could not assign a note address. Please save again."
+msgstr "Не удалось выделить адрес заметки. Повторите сохранение."
+
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+msgid "Create an account"
+msgstr "Создайте аккаунт"
+
+msgid "Create note"
+msgstr "Создать заметку"
+
+msgid "Created"
+msgstr "Создано"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Delete note"
+msgstr "Удаление заметки"
+
+msgid "Delete this note"
+msgstr "Удалить заметку"
+
+msgid "Delete this note?"
+msgstr "Удалить заметку?"
+
+msgid "Deleted"
+msgstr "Удален"
+
+msgid "Deletion"
+msgstr "Удаление"
+
+msgid "Details"
+msgstr "Сведения"
+
+msgid "Discussion"
+msgstr "Обсуждение"
+
+msgid "Downvote"
+msgstr "Отрицательная оценка"
+
+msgid "Edit"
+msgstr "Редактировать"
+
+msgid "Edit comment"
+msgstr "Редактирование комментария"
+
+msgid "Edit note"
+msgstr "Редактировать заметку"
+
+msgid "Editing"
+msgstr "Редактирование"
+
+msgid "Editing note"
+msgstr "Редактирование заметки"
+
+msgid "Editor"
+msgstr "Редактор"
+
+msgid "Email"
+msgstr "Электронная почта"
+
+msgid "Enter tags separated by commas."
+msgstr "Введите теги через запятую."
+
+msgid "Everyone can read public materials. Private notes are visible only to their author."
+msgstr "Публичные материалы читают все. Приватные видит только их автор."
+
+msgid "Explore new ideas"
+msgstr "Открывайте новое"
+
+msgid "Favorites"
+msgstr "Избранное"
+
+msgid "Filter available materials and find the right solution."
+msgstr "Фильтруйте доступные материалы и находите нужное решение."
+
+msgid "Find notes"
+msgstr "Найти заметки"
+
+msgid "For example: django, database, configuration."
+msgstr "Например: django, база данных, настройка."
+
+#, python-format
+msgid "For “%(query)s”."
+msgstr "По запросу «%(query)s»."
+
+msgid "Found:"
+msgstr "Найдено:"
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "If there is an edit conflict, your entered text will remain in the form."
+msgstr "При конфликте редакций ваш введённый текст останется в форме."
+
+msgid "If unchecked, the note remains private."
+msgstr "Без отметки заметка останется приватной."
+
+msgid "Interface language"
+msgstr "Язык интерфейса"
+
+msgid "Invalid request. Please try again."
+msgstr "Некорректный запрос. Попробуйте ещё раз."
+
+msgid "Invalid vote value."
+msgstr "Некорректное значение голоса."
+
+msgid "Irreversible action"
+msgstr "Необратимое действие"
+
+msgid "Knowledge"
+msgstr "Знания"
+
+msgid "Knowledge Base"
+msgstr "База знаний"
+
+msgid "Knowledge Base article"
+msgstr "Материал базы знаний"
+
+msgid "Knowledge Base navigation"
+msgstr "Навигация базы знаний"
+
+msgid "Knowledge Base sections"
+msgstr "Разделы базы знаний"
+
+msgid "Latest solutions and additions"
+msgstr "Свежие решения и дополнения"
+
+msgid "Library"
+msgstr "Библиотека"
+
+msgid "Library / Catalog"
+msgstr "Библиотека / Каталог"
+
+msgid "Library / Personal"
+msgstr "Библиотека / Личное"
+
+msgid "Login"
+msgstr "Вход"
+
+msgid "Manage"
+msgstr "Управление"
+
+msgid "Materials you want to revisit."
+msgstr "Материалы, к которым вы хотите вернуться."
+
+msgid "My materials"
+msgstr "Мои материалы"
+
+msgid "My notes"
+msgstr "Мои заметки"
+
+msgid "My private notes"
+msgstr "Мои приватные"
+
+msgid "NANDE / Knowledge Base"
+msgstr "NANDE / База знаний"
+
+msgid "NANDE ecosystem apps"
+msgstr "Приложения экосистемы NANDE"
+
+msgid "Name"
+msgstr "Название"
+
+msgid "New note"
+msgstr "Новая заметка"
+
+msgid "Newest first"
+msgstr "Новые сначала"
+
+msgid "Next →"
+msgstr "Вперёд →"
+
+msgid "No account?"
+msgstr "Нет аккаунта?"
+
+msgid "No comments yet"
+msgstr "Комментариев пока нет"
+
+msgid "No favorite notes yet"
+msgstr "Избранных заметок пока нет"
+
+msgid "No notes with this tag"
+msgstr "По этому тегу заметок нет"
+
+msgid "No notes yet"
+msgstr "Заметок пока нет"
+
+msgid "No results found"
+msgstr "Ничего не найдено"
+
+msgid "No tags"
+msgstr "Без тегов"
+
+msgid "Note"
+msgstr "Заметка"
+
+msgid "Note activity"
+msgstr "Активность заметки"
+
+msgid "Note added to favorites."
+msgstr "Заметка добавлена в избранное."
+
+msgid "Note catalog"
+msgstr "Каталог заметок"
+
+msgid "Note created."
+msgstr "Заметка создана."
+
+msgid "Note deleted."
+msgstr "Заметка удалена."
+
+msgid "Note feed"
+msgstr "Лента заметок"
+
+msgid "Note information"
+msgstr "Информация о заметке"
+
+msgid "Note removed from favorites."
+msgstr "Заметка удалена из избранного."
+
+msgid "Note updated."
+msgstr "Заметка обновлена."
+
+msgid "Notes"
+msgstr "Заметки"
+
+msgid "Notes by tag"
+msgstr "Заметки по тегу"
+
+msgid "Notifications"
+msgstr "Уведомления"
+
+msgid "Only notes available to you are shown."
+msgstr "Показаны только доступные вам заметки."
+
+msgid "Only signed-in users can comment."
+msgstr "Только авторизованные пользователи могут комментировать."
+
+msgid "Open a note from the catalog and add it to your favorites."
+msgstr "Откройте заметку из каталога и добавьте её в избранное."
+
+msgid "Open catalog"
+msgstr "Открыть каталог"
+
+msgid "Open your private notes and saved materials."
+msgstr "Откройте личные заметки и сохранённые материалы."
+
+msgid "Organization"
+msgstr "Организация"
+
+msgid "Overview"
+msgstr "Обзор"
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Страница %(number)s из %(total)s"
+
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Personal catalog of work"
+msgstr "Личный каталог работ"
+
+msgid "Please try again later."
+msgstr "Попробуйте ещё раз позже."
+
+msgid "Private"
+msgstr "Приватная"
+
+msgid "Private and public"
+msgstr "Личное и публичное"
+
+msgid "Profile"
+msgstr "Профиль"
+
+#, python-format
+msgid "Profile %(username)s"
+msgstr "Профиль %(username)s"
+
+msgid "Public"
+msgstr "Публичная"
+
+msgid "Public material is immediately available to other readers. Do not publish secret information."
+msgstr "Публичный материал сразу доступен другим читателям. Не публикуйте секретные данные."
+
+msgid "Public notes"
+msgstr "Публичные"
+
+msgid "Publication"
+msgstr "Публикация"
+
+msgid "Publication settings"
+msgstr "Настройки публикации"
+
+msgid "Publications and knowledge"
+msgstr "Публикации и знания"
+
+msgid "Publications · search · discussion"
+msgstr "Публикации · поиск · обсуждение"
+
+msgid "Publish for everyone"
+msgstr "Опубликовать для всех"
+
+msgid "Questions and additions to the note will appear here."
+msgstr "Здесь появятся вопросы и дополнения к заметке."
+
+msgid "Rating"
+msgstr "Рейтинг"
+
+msgid "Read later"
+msgstr "Отложенное чтение"
+
+msgid "Reader ratings"
+msgstr "Оценки читателей"
+
+msgid "Reading"
+msgstr "Чтение"
+
+msgid "Recently updated"
+msgstr "По обновлению"
+
+msgid "Recently updated notes"
+msgstr "Недавно обновлённые"
+
+msgid "Register"
+msgstr "Зарегистрироваться"
+
+msgid "Reset"
+msgstr "Сбросить"
+
+msgid "Reset filters"
+msgstr "Сбросить фильтры"
+
+msgid "Return home"
+msgstr "На главную"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Save note"
+msgstr "Сохранить заметку"
+
+msgid "Save useful materials"
+msgstr "Сохранить полезные материалы"
+
+msgid "Save your solution so it is easy to revisit."
+msgstr "Сохраните решение так, чтобы к нему было легко вернуться."
+
+msgid "Save your solutions and share knowledge."
+msgstr "Сохраняйте свои решения и делитесь знаниями."
+
+msgid "Saved notes"
+msgstr "Сохранённые заметки"
+
+msgid "Saving"
+msgstr "Сохранение"
+
+msgid "Search"
+msgstr "Найти"
+
+msgid "Search catalog"
+msgstr "Поиск по каталогу"
+
+msgid "Search notes"
+msgstr "Поиск по заметкам"
+
+msgid "Sign in"
+msgstr "Войти"
+
+msgid "Sign in to vote"
+msgstr "Войти для оценки"
+
+msgid "Sign in to your account"
+msgstr "Вход в аккаунт"
+
+msgid "Sign out"
+msgstr "Выйти"
+
+msgid "Sign up"
+msgstr "Регистрация"
+
+msgid "Skip to content"
+msgstr "Перейти к содержимому"
+
+msgid "Slug"
+msgstr "Адрес"
+
+msgid "Solutions, technical notes and ideas from the community."
+msgstr "Решения, технические заметки и идеи сообщества."
+
+msgid "Something went wrong"
+msgstr "Что-то пошло не так"
+
+msgid "Sort by"
+msgstr "Сортировка"
+
+msgid "Start your own knowledge base"
+msgstr "Начать свою базу"
+
+msgid "Tag"
+msgstr "Тег"
+
+#, python-format
+msgid "Tag names must not exceed %(limit)s characters."
+msgstr "Название тега должно содержать не более %(limit)s символов."
+
+msgid "Tags"
+msgstr "Теги"
+
+msgid "Tasks"
+msgstr "Задачи"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "The note has changed. Save your draft separately and refresh the page."
+msgstr "Заметка изменилась. Сохраните черновик отдельно и обновите страницу."
+
+msgid "The note, its comments and votes will be deleted. This cannot be undone."
+msgstr "Заметка, её комментарии и оценки будут удалены. Отменить это действие нельзя."
+
+msgid "This page is unavailable or does not exist."
+msgstr "Эта страница недоступна или не существует."
+
+msgid "This profile has no bio yet."
+msgstr "Профиль пока без описания."
+
+msgid "Title"
+msgstr "Заголовок"
+
+msgid "Title, text, tag…"
+msgstr "Заголовок, текст, тег…"
+
+msgid "Top rated"
+msgstr "По рейтингу"
+
+msgid "Topic collection"
+msgstr "Тематическая подборка"
+
+msgid "Try another search or reset the filters."
+msgstr "Попробуйте другой запрос или сбросьте фильтры."
+
+msgid "Unsupported language."
+msgstr "Неподдерживаемый язык."
+
+msgid "Updated"
+msgstr "Обновлено"
+
+#, python-format
+msgid "Updated %(date)s"
+msgstr "Обновлено %(date)s"
+
+msgid "Upvote"
+msgstr "Положительная оценка"
+
+msgid "User"
+msgstr "Пользователь"
+
+msgid "Username"
+msgstr "Имя пользователя"
+
+msgid "Value"
+msgstr "Значение"
+
+msgid "Views"
+msgstr "Просмотры"
+
+msgid "Visibility"
+msgstr "Видимость"
+
+msgid "Vote on this material"
+msgstr "Оценка материала"
+
+msgid "Vote saved."
+msgstr "Голос сохранен."
+
+msgid "Workspace / Editor"
+msgstr "Рабочее пространство / Редактор"
+
+msgid "You do not have permission for this action."
+msgstr "Недостаточно прав для этого действия."
+
+msgid "You do not have permission to access this page."
+msgstr "У вас нет прав на просмотр этой страницы."
+
+msgid "You do not have permission to modify this comment."
+msgstr "Недостаточно прав для комментария."
+
+msgid "Your visibility"
+msgstr "Ваша видимость"
+
+msgid "chars."
+msgstr "симв."
+
+msgid "← Back"
+msgstr "← Назад"
+
+msgid "−1 Not helpful"
+msgstr "−1 Не помогло"
+
+msgid "★ In favorites"
+msgstr "★ В избранном"
+
+msgid "☆ Add to favorites"
+msgstr "☆ В избранное"
+
+#, python-format
+msgid "%(count)s comment"
+msgid_plural "%(count)s comments"
+msgstr[0] "%(count)s комментарий"
+msgstr[1] "%(count)s комментария"
+msgstr[2] "%(count)s комментариев"

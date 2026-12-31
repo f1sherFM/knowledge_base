@@ -1,56 +1,110 @@
-# Knowledge Base
+# Knowledge Base 2.0
 
-[![Coverage](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml/badge.svg)](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml)
-[![Tests](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml/badge.svg)](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml)
-[![Lint](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml/badge.svg)](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml)
+**NANDE · Technical library for personal knowledge and public reference**
 
-`knowledge_base` is a production-like Django pet project for a personal knowledge base: notes, study summaries, technical guides, bug fixes, and ideas. The scope stays intentionally tight: a clean core, clear business rules, reusable query logic, and a complete HTML + API baseline without premature complexity.
+[English](README.md) · [Русский](README.ru.md)
 
-## Screenshots
+[![Tests](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml) [![Lint](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml) [![Coverage](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml)
 
-### Home
+Knowledge Base is the reference and publishing application in NANDE. Collect technical notes, study summaries, fixes, and guides; keep work private or publish what is useful to other readers. The new Workbench interface brings discovery, reading and editing into one responsive workspace, without turning a focused Django application into an overloaded platform.
 
-![Home page](docs/screenshots/home.png)
+## Workbench in action
 
-### Note detail
+![English Knowledge Base Workbench: catalogue, search and discovery sidebar](docs/screenshots/workbench-en.webp)
 
-![Note detail](docs/screenshots/note-detail.png)
+*English catalogue overview. These are actual browser captures using synthetic demonstration data.*
 
-### Tag page
+![English editor with tags and publication controls](docs/screenshots/editor-en.webp)
 
-![Tag page](docs/screenshots/tag-page.png)
+*The editor keeps writing, organization and publication visibility in a focused workspace.*
 
-## Features
+<img src="docs/screenshots/mobile-en.webp" width="390" alt="English Knowledge Base on a mobile screen" />
 
-- Public and private notes with author-only editing.
-- Search across title, content, and tags.
-- Tags with slug generation and case-insensitive uniqueness.
-- Comments with soft delete.
-- Voting with update-in-place behavior.
-- Favorites for authenticated users.
-- HTML interface and DRF API with JWT authentication.
-- Shared selectors/query helpers reused across HTML and API.
-- CI with tests, lint, format check, and coverage report.
+<details>
+<summary>Russian interface: catalogue, editor and mobile</summary>
 
-## Architecture decisions
+![Russian Knowledge Base Workbench](docs/screenshots/workbench-ru.webp)
 
-- `core/selectors.py` is the source of truth for visibility rules and shared note query logic.
-- `comments_count` and `vote_score` are annotated at queryset level to avoid N+1 queries in lists and detail pages.
-- `vote_score` uses a `Subquery`, so it is not corrupted by JOIN duplication with comments.
-- Tag visibility is protected: if a user cannot see any note for a tag, both HTML and API return `404`.
-- The project keeps a single `settings.py` and avoids over-engineering in the early stage.
+![Russian note editor](docs/screenshots/editor-ru.webp)
 
-## Tech stack
+<img src="docs/screenshots/mobile-ru.webp" width="390" alt="Russian Knowledge Base on a mobile screen" />
 
-- Python 3.13
-- Django 5.2 LTS (exact patch in `requirements.txt`; [upstream support table](https://www.djangoproject.com/download/#supported-versions))
-- Django REST Framework
-- Simple JWT
-- SQLite
-- Pytest
-- Ruff
+</details>
 
-## Quick start
+## What you can do
+
+| Workflow | Features |
+| --- | --- |
+| Discover | Search titles, content and tags; filter by visibility; sort by newest, recently updated or highest rated; paginate without losing search filters. |
+| Write | Create, edit and delete your own notes; tag them; see a character count; choose publication visibility explicitly. |
+| Read | Open a comfortable article view with author, dates, visibility, tags and related actions. Browse author profiles and tag pages. |
+| Interact | Comment, vote once per note (or update your vote), and save notes to favorites. Comments are soft-deleted. |
+| Protect | Private notes are visible only to their authors. New notes in the HTML editor start private. Stale HTML edits are rejected without overwriting the unsaved draft. |
+| Switch | Choose **RU** or **EN** in the shared NANDE navigation. Forms, validation, messages, dates and interface labels follow the selection; authored text and API values do not change. |
+
+The responsive design uses keyboard-accessible controls, visible focus, explicit status labels and a native HTML workflow that does not require JavaScript for core operations.
+
+## Part of NANDE
+
+Four independent Django applications share the Workbench design system and configurable navigation, while keeping their own databases and access rules.
+
+| Application | Role | Default local URL |
+| --- | --- | --- |
+| [Dev Dashboard](https://github.com/f1sherFM/Dev_Dashboard) | Daily work, goals and habits | `http://127.0.0.1:8101` |
+| [Knowledge System](https://github.com/f1sherFM/knowledge_System) | Private connected notebook | `http://127.0.0.1:8102` |
+| **Knowledge Base** | Discoverable reference library, private notes and published articles | `http://127.0.0.1:8103` |
+| [Team Task Manager](https://github.com/f1sherFM/Team_Task_Manager) | Workspaces, projects and tasks | `http://127.0.0.1:8104` |
+
+The switcher carries only the chosen language into the configured destination. It does not share sessions, login credentials or private content across the applications. `GET /healthz/` and `GET /ecosystem/summary/` provide health and dashboard integration; the latter returns aggregate metrics and recent **public** note information, not private note bodies.
+
+## Stack and architecture
+
+Python 3.13 · Django 5.2 LTS · Django REST Framework · Simple JWT · Django templates + CSS · SQLite / PostgreSQL · Gunicorn · WhiteNoise · Pytest · Ruff
+
+- Shared visibility and query logic in `core/selectors.py` and catalog filters in `core/catalog.py`: access is checked before narrowing the results.
+- Querysets annotate comment counts and vote scores; vote aggregation uses a subquery to avoid JOIN multiplication. Detail comments are loaded one page at a time.
+- Tag names are unique case-insensitively; notes and tags use unique Unicode slugs. Invisible tags return `404` in HTML and API.
+- Notes read directly from the database, so changes in visibility take effect on the next request, without stale process-local caches.
+- The HTML and REST layers share business rules while preserving API contracts. HTML revision checks protect against lost updates; JSON PATCH only updates submitted fields (concurrent writes to the same field are last-write-wins).
+
+```text
+knowledge_base/  settings, URLs, ASGI/WSGI
+accounts/        registration, authentication, user profiles
+notes/           note model, CRUD, catalogue, privacy and revision checks
+tags/            tagging and tag pages
+comments/        comments and soft deletion
+votes/           voting and score aggregation
+favorites/       saved notes
+api/             serializers, pagination, permissions and REST views
+core/            selectors, shared services, localization and integration
+locale/          gettext Russian catalogue (source and compiled)
+templates/       server-rendered, bilingual HTML
+static/          shared Workbench CSS and browser enhancements
+scripts/         support-window and locale validation
+docs/            UX/design reports and screenshots
+```
+
+## Run locally
+
+Clone the released version from the default branch (Python 3.13 recommended):
+
+```bash
+git clone --branch main https://github.com/f1sherFM/knowledge_base.git
+cd knowledge_base
+```
+
+### Linux / macOS
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+cp .env.example .env
+python -m pip install --upgrade pip
+python -m pip install -r requirements-dev.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver 8103
+```
 
 ### Windows PowerShell
 
@@ -61,171 +115,116 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python manage.py migrate
 .\.venv\Scripts\python manage.py createsuperuser
-.\.venv\Scripts\python manage.py runserver
+.\.venv\Scripts\python manage.py runserver 8103
 ```
 
-### Generic
+Open [Knowledge Base](http://127.0.0.1:8103/) or [Django Admin](http://127.0.0.1:8103/admin/). Other NANDE applications are optional for local use; their links work when those services are running at the configured addresses.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-cp .env.example .env
-python -m pip install --upgrade pip
-pip install -r requirements-dev.txt
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
+### Running all four applications locally
+
+For an authenticated four-app preview, use distinct loopback hostnames or IPs. Browsers scope cookies by host, **not by port**: using `127.0.0.1` for every app can overwrite their independent session and CSRF cookies. Set the following destinations in each application's local configuration:
+
+```dotenv
+DEV_DASHBOARD_URL=http://127.0.0.11:8101
+KNOWLEDGE_SYSTEM_URL=http://127.0.0.12:8102
+KNOWLEDGE_BASE_URL=http://127.0.0.13:8103
+TASK_MANAGER_URL=http://127.0.0.14:8104
 ```
 
-Open:
+In Knowledge Base, add `127.0.0.13` to `ALLOWED_HOSTS`, and start on `python manage.py runserver 127.0.0.13:8103` (use the virtual-environment Python on Windows). Open `http://127.0.0.13:8103/`. Bind the other applications to their matching host and port and add each host to its own allowed-host list. If the OS cannot bind the loopback aliases, map distinct local hostnames to `127.0.0.1` and configure each application with the corresponding URL and allowed host. The single-app setup above is unchanged; do not use this sample configuration in production.
 
-- `http://127.0.0.1:8000/`
-- `http://127.0.0.1:8000/admin/`
+### Configuration and deployment
 
-Local dotenv files are ignored by Git. The example explicitly enables the
-development profile. The default profile and Docker entry point are production:
-set a strong private `SECRET_KEY` (at least 50 characters), `DEBUG=False`, and the
-deployment's `ALLOWED_HOSTS` before starting. Generate and store the key outside
-the repository; do not copy any development key into production. Production
-session/CSRF cookies require HTTPS; terminate TLS at the deployment proxy and
-configure `CSRF_TRUSTED_ORIGINS` for the public origin. The test suite selects its
-own isolated SQLite settings by default and never uses a local dotenv file or the deployment database URL. To test PostgreSQL, use only a disposable server: set `KB_TEST_DATABASE_URL` to its URL with a role allowed to create the temporary test database.
+Copy [`.env.example`](.env.example) for development. Local dotenv files are ignored by Git. Adjust the settings if needed:
 
-## Project structure
+| Setting | Purpose |
+| --- | --- |
+| `DJANGO_ENV`, `DEBUG` | Development profile locally; default profile is production and requires `DEBUG=False`. |
+| `SECRET_KEY` | Private signing key. Generate and store a strong deployment key (at least 50 characters) outside the repository. |
+| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | Your actual hostnames and trusted public HTTPS origins. |
+| `DATABASE_URL` | Optional PostgreSQL connection; omitted uses local SQLite. |
+| `LANGUAGE_CODE`, `TIME_ZONE` | Default Russian (`ru-ru`) and `Asia/Yekaterinburg`; the UI offers English too. |
+| `DEV_DASHBOARD_URL`, `KNOWLEDGE_SYSTEM_URL`, `KNOWLEDGE_BASE_URL`, `TASK_MANAGER_URL` | Configurable ecosystem destinations. |
+| `ECOSYSTEM_CURRENT_SERVICE` | `knowledge_base` for the navigation active state. |
 
-- `knowledge_base/` - settings, root URLs, ASGI/WSGI
-- `accounts/` - signup/login, profile model, profile page
-- `notes/` - note model, HTML CRUD, search, privacy rules
-- `tags/` - tag model and tag page
-- `comments/` - comments and soft delete logic
-- `votes/` - voting model and vote update logic
-- `favorites/` - favorites page and add/remove behavior
-- `api/` - serializers, permissions, pagination, REST endpoints
-- `core/` - selectors, services, constants
-- `templates/` - shared and app HTML templates
-- `docs/screenshots/` - README screenshots
+The included Dockerfile runs migrations, collects static files and starts Gunicorn in **production** mode (default `PORT=8000`, configurable `WEB_CONCURRENCY`). Supply deployment settings through the environment and persist the database/media as appropriate. Back up the database before migrations, use HTTPS and trusted proxy/origin configuration, and never deploy the development secret.
 
-## HTML routes
+The old process-local public-note cache and Celery warm-up command are removed; stop any old scheduled `warm_public_cache` jobs when upgrading.
 
-- `GET /`
-- `GET /notes/`
-- `GET|POST /notes/create/`
-- `GET|POST /notes/<slug>/` (for the literal slug `create`, detail is `/notes/create/detail/`; existing rows need no migration)
-- `GET|POST /notes/<slug>/edit/`
-- `GET|POST /notes/<slug>/delete/`
-- `GET /tags/<slug>/`
-- `GET /favorites/`
-- `GET /profile/<username>/`
-- `GET|POST /accounts/signup/`
-- `GET|POST /accounts/login/`
+## API reference
 
-## API endpoints
+The DRF API supports JWT authentication. HTML is session-based and uses CSRF-protected forms. Existing API fields and visibility defaults remain unchanged by the Workbench localization: the HTML create form starts private; the API/model visibility default remains public, so send `is_public` explicitly.
 
-### Auth
+| Method | Path |
+| --- | --- |
+| `POST` | `/api/auth/token/` · `/api/auth/token/refresh/` |
+| `GET`, `POST` | `/api/notes/` |
+| `GET`, `PATCH`, `DELETE` | `/api/notes/<slug>/` |
+| `GET`, `POST` | `/api/notes/<slug>/comments/` |
+| `POST` | `/api/notes/<slug>/vote/` |
+| `POST`, `DELETE` | `/api/notes/<slug>/favorite/` |
+| `GET` | `/api/favorites/` · `/api/tags/` · `/api/tags/<slug>/notes/` |
 
-- `POST /api/auth/token/`
-- `POST /api/auth/token/refresh/`
-
-### Notes
-
-- `GET /api/notes/`
-- `POST /api/notes/`
-- `GET /api/notes/<slug>/`
-- `PATCH /api/notes/<slug>/`
-- `DELETE /api/notes/<slug>/`
-
-### Comments
-
-- `GET /api/notes/<slug>/comments/`
-- `POST /api/notes/<slug>/comments/`
-
-### Votes
-
-- `POST /api/notes/<slug>/vote/`
-
-### Favorites
-
-- `POST /api/notes/<slug>/favorite/`
-- `DELETE /api/notes/<slug>/favorite/`
-- `GET /api/favorites/`
-
-### Tags
-
-- `GET /api/tags/`
-- `GET /api/tags/<slug>/notes/`
-
-## API examples
-
-Get JWT pair:
+Get a JWT pair with your local account (replace placeholders; do not commit credentials):
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/auth/token/ \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"password"}'
+curl -X POST http://127.0.0.1:8103/api/auth/token/ \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"<username>","password":"<password>"}'
 ```
 
-Create a note:
+Create a private note:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/notes/ \
-  -H "Authorization: Bearer <access_token>" \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Django tips","content":"Use select_related.","is_public":true,"tag_names":["django","orm"]}'
+curl -X POST http://127.0.0.1:8103/api/notes/ \
+  -H 'Authorization: Bearer <access_token>' \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Django tips","content":"Use select_related.","is_public":false,"tag_names":["django","orm"]}'
 ```
 
-Vote for a note:
+Vote on a visible note (`<slug>` is returned by the notes API):
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/notes/django-tips/vote/ \
-  -H "Authorization: Bearer <access_token>" \
-  -H "Content-Type: application/json" \
+curl -X POST 'http://127.0.0.1:8103/api/notes/<slug>/vote/' \
+  -H 'Authorization: Bearer <access_token>' \
+  -H 'Content-Type: application/json' \
   -d '{"value":1}'
 ```
 
-HTML note forms submit a revision timestamp: if a note changed since the form
-opened, the stale submission is rejected without replacing its text or tags.
-JSON PATCH updates only submitted fields; simultaneous writes to the same field
-are last-write-wins. Neither edit path rewrites the view counter.
+**HTML routes:** `/`, `/notes/`, `/notes/create/`, `/notes/<slug>/`, `/notes/<slug>/edit/`, `/notes/<slug>/delete/`, `/tags/<slug>/`, `/favorites/`, `/profile/<username>/`, `/accounts/signup/`, `/accounts/login/`. The preserved detail route for literal slug `create` is `/notes/create/detail/`.
 
 ## Quality gates
 
-Run tests:
-
 ```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run --settings=knowledge_base.settings_test
 pytest -q
-```
-
-Run coverage:
-
-```bash
 pytest --cov=. --cov-report=term-missing
-```
-
-Run lint:
-
-```bash
 ruff check .
 ruff format --check .
+python scripts/check_locales.py --audit-marked
+python scripts/check_django_support.py
 ```
 
-## Verification
+CI checks isolated SQLite and PostgreSQL test suites, migrations, coverage, lint/format, locale completeness and real Chromium interactions in both languages. See the workflow badges for current results. Tests never use the deployment database URL or local dotenv file; point `KB_TEST_DATABASE_URL` only at a disposable PostgreSQL instance with a role allowed to create the temporary test database.
 
-The project was re-checked in a fresh clone with a clean virtual environment:
+Run the optional real-browser checks locally on Linux/macOS (on PowerShell, set the same environment variables with `$env:NAME = 'value'`):
 
-- dependency installation from `requirements-dev.txt`
-- `python manage.py migrate`
-- `python manage.py check`
-- `pytest -q`
-- `pytest --cov=. --cov-report=term-missing`
-- `ruff check .`
-- `ruff format --check .`
+```bash
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+KB_TEST_BROWSER=1 KB_BROWSER_SCREENSHOTS=/tmp/kb-preview pytest -q notes/test_nande2_browser.py
+```
 
-Current local result:
+Set `KB_BROWSER_EXECUTABLE` if necessary for an installed compatible browser. The browser suite uses synthetic data; it covers layout, authentication, search, editing, privacy, votes, favorites, conflicts, keyboard access and language switching.
 
-- See the linked CI runs above for current test counts and coverage.
+Keep the Django patch pin up to date; see the [upstream support table](https://www.djangoproject.com/download/#supported-versions). The support-window check deliberately alerts before the start of the final support month (April 2028 for 5.2 LTS).
 
-## Read path and maintenance
+## Documentation and localization
 
-Note lists and details read directly from the database, so making a note private is effective on the very next request. The old process-local cache and Celery warm-up command are removed; stop any old scheduled `warm_public_cache` jobs when upgrading. Comment API reads load only the requested page.
+- [Shared Workbench design system](docs/design-system.md)
+- [Knowledge Base 2.0 UX and localization notes](docs/nande2-ux.md)
+- [Project specification](SPECIFICATION.md)
+- [Developer instructions](AGENTS.md)
 
-The test workflow checks the installed Django series against its support window on pushes, PRs and a monthly schedule. Review the [upstream support table](https://www.djangoproject.com/download/#supported-versions), refresh the patch pin regularly and update the window when changing series. The guard deliberately alerts before the start of the final support month (April 2028 for 5.2 LTS).
+English is the source language; the Russian catalogue lives at [`locale/ru/LC_MESSAGES/django.po`](locale/ru/LC_MESSAGES/django.po). After editing translations, run `python scripts/check_locales.py --compile --audit-marked` to update and verify the tracked MO file. Keep machine values and user-authored text unchanged, and save an in-progress editor draft before switching languages.

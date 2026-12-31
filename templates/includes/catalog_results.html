@@ -1,0 +1,14 @@
+{% load i18n %}
+<section class="panel catalog-results" aria-labelledby="results-heading">
+    <div class="section-heading"><h2 id="results-heading">{{ results_heading|default:_("Notes") }}</h2><span class="result-count">{% translate "Found:" %} <strong>{{ page_obj.paginator.count }}</strong></span></div>
+    {% if catalog.filtered %}<p class="catalog-summary">{% if query %}{% blocktranslate %}For “{{ query }}”.{% endblocktranslate %} {% endif %}{% translate "Only notes available to you are shown." %}</p>{% endif %}
+    {% for note in notes %}{% include "includes/note_card.html" %}{% empty %}
+        <div class="empty-state">
+            {% if catalog.filtered %}<h3>{% translate "No results found" %}</h3><p>{% translate "Try another search or reset the filters." %}</p><a class="button-link button-secondary" href="{{ request.path }}">{% translate "Reset filters" %}</a>
+            {% else %}<h3>{{ empty_title|default:_("No notes yet") }}</h3><p>{{ empty_text|default:_("Available materials will appear here.") }}</p>
+                {% if empty_create and user.is_authenticated %}<a class="button-link" href="{% url 'notes:create' %}">{% translate "Create note" %}</a>{% elif request.resolver_match.view_name != 'notes:list' %}<a class="button-link button-secondary" href="{% url 'notes:list' %}">{% translate "Open catalog" %}</a>{% endif %}
+            {% endif %}
+        </div>
+    {% endfor %}
+    {% include "includes/pagination.html" %}
+</section>

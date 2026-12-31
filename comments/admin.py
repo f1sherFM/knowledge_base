@@ -2,10 +2,11 @@ from django.contrib import admin
 from django.utils import timezone
 
 from comments.models import Comment
+from core.admin_i18n import LocalizedAdminMixin
 
 
 @admin.register(Comment)
-class CommentAdmin(admin.ModelAdmin):
+class CommentAdmin(LocalizedAdminMixin, admin.ModelAdmin):
     list_display = ("id", "note", "author", "is_deleted", "created_at")
     list_filter = ("is_deleted", "created_at")
     search_fields = ("text", "author__username", "note__title")
