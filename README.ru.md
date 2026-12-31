@@ -4,7 +4,7 @@
 
 [English](README.md) · [Русский](README.ru.md)
 
-[![Тесты](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml/badge.svg?branch=dev%2F2.0)](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml) [![Линтер](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml/badge.svg?branch=dev%2F2.0)](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml) [![Покрытие](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml/badge.svg?branch=dev%2F2.0)](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml)
+[![Тесты](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml) [![Линтер](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml) [![Покрытие](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml)
 
 Knowledge Base — приложение NANDE для хранения справочных материалов и публикаций. Собирайте технические заметки, конспекты, решения ошибок и руководства; сохраняйте личные материалы приватными или публикуйте полезные находки для других читателей. Новый интерфейс Workbench объединяет поиск, чтение и редактор в адаптивном рабочем пространстве, сохраняя понятное ядро Django без лишней сложности.
 
@@ -86,10 +86,10 @@ docs/            UX-отчёты, дизайн-система и скриншо�
 
 ## Локальный запуск
 
-Клонируйте ветку Workbench (рекомендуется Python 3.13):
+Клонируйте выпущенную версию из основной ветки (рекомендуется Python 3.13):
 
 ```bash
-git clone --branch dev/2.0 https://github.com/f1sherFM/knowledge_base.git
+git clone --branch main https://github.com/f1sherFM/knowledge_base.git
 cd knowledge_base
 ```
 
@@ -119,6 +119,19 @@ Copy-Item .env.example .env
 ```
 
 Откройте [базу знаний](http://127.0.0.1:8103/) или [Django Admin](http://127.0.0.1:8103/admin/). Остальные приложения NANDE не обязательны для локальной работы; ссылки ведут на настроенные адреса работающих сервисов.
+
+### Одновременный локальный запуск четырёх приложений
+
+Для проверки экосистемы с авторизацией используйте отдельные имена хостов или loopback-адреса. Браузер разделяет cookie по хосту, **а не по порту**: один адрес `127.0.0.1` для всех приложений может привести к перезаписи независимых сессий и CSRF-cookie. Укажите во всех локальных конфигурациях следующие адреса:
+
+```dotenv
+DEV_DASHBOARD_URL=http://127.0.0.11:8101
+KNOWLEDGE_SYSTEM_URL=http://127.0.0.12:8102
+KNOWLEDGE_BASE_URL=http://127.0.0.13:8103
+TASK_MANAGER_URL=http://127.0.0.14:8104
+```
+
+В Knowledge Base добавьте `127.0.0.13` в `ALLOWED_HOSTS` и запустите `python manage.py runserver 127.0.0.13:8103` (на Windows используйте Python из виртуального окружения). Откройте `http://127.0.0.13:8103/`. Остальные приложения запустите на соответствующих хостах и портах; добавьте каждый хост в список разрешённых хостов его приложения. Если ОС не позволяет привязаться к дополнительным loopback-адресам, сопоставьте разные локальные имена с `127.0.0.1` и укажите соответствующие URL и разрешённые хосты в настройках. Одиночный запуск выше не меняется; не используйте эту примерную конфигурацию в production.
 
 ### Конфигурация и развёртывание
 

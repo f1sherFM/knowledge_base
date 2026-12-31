@@ -4,7 +4,7 @@
 
 [English](README.md) · [Русский](README.ru.md)
 
-[![Tests](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml/badge.svg?branch=dev%2F2.0)](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml) [![Lint](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml/badge.svg?branch=dev%2F2.0)](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml) [![Coverage](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml/badge.svg?branch=dev%2F2.0)](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml)
+[![Tests](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/f1sherFM/knowledge_base/actions/workflows/tests.yml) [![Lint](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/f1sherFM/knowledge_base/actions/workflows/lint.yml) [![Coverage](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/f1sherFM/knowledge_base/actions/workflows/coverage.yml)
 
 Knowledge Base is the reference and publishing application in NANDE. Collect technical notes, study summaries, fixes, and guides; keep work private or publish what is useful to other readers. The new Workbench interface brings discovery, reading and editing into one responsive workspace, without turning a focused Django application into an overloaded platform.
 
@@ -86,10 +86,10 @@ docs/            UX/design reports and screenshots
 
 ## Run locally
 
-Clone and check out the Workbench branch (Python 3.13 recommended):
+Clone the released version from the default branch (Python 3.13 recommended):
 
 ```bash
-git clone --branch dev/2.0 https://github.com/f1sherFM/knowledge_base.git
+git clone --branch main https://github.com/f1sherFM/knowledge_base.git
 cd knowledge_base
 ```
 
@@ -119,6 +119,19 @@ Copy-Item .env.example .env
 ```
 
 Open [Knowledge Base](http://127.0.0.1:8103/) or [Django Admin](http://127.0.0.1:8103/admin/). Other NANDE applications are optional for local use; their links work when those services are running at the configured addresses.
+
+### Running all four applications locally
+
+For an authenticated four-app preview, use distinct loopback hostnames or IPs. Browsers scope cookies by host, **not by port**: using `127.0.0.1` for every app can overwrite their independent session and CSRF cookies. Set the following destinations in each application's local configuration:
+
+```dotenv
+DEV_DASHBOARD_URL=http://127.0.0.11:8101
+KNOWLEDGE_SYSTEM_URL=http://127.0.0.12:8102
+KNOWLEDGE_BASE_URL=http://127.0.0.13:8103
+TASK_MANAGER_URL=http://127.0.0.14:8104
+```
+
+In Knowledge Base, add `127.0.0.13` to `ALLOWED_HOSTS`, and start on `python manage.py runserver 127.0.0.13:8103` (use the virtual-environment Python on Windows). Open `http://127.0.0.13:8103/`. Bind the other applications to their matching host and port and add each host to its own allowed-host list. If the OS cannot bind the loopback aliases, map distinct local hostnames to `127.0.0.1` and configure each application with the corresponding URL and allowed host. The single-app setup above is unchanged; do not use this sample configuration in production.
 
 ### Configuration and deployment
 
