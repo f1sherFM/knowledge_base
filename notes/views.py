@@ -1,25 +1,21 @@
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.utils.http import urlencode
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from comments.forms import CommentForm
 from comments.models import Comment
-from core.selectors import note_detail_queryset, search_notes_for_user
+from core.catalog import SearchPaginationMixin
+from core.selectors import notes_visible_to
 from favorites.models import Favorite
 from notes.forms import NoteForm
 from notes.models import Note
-
-
-class SearchPaginationMixin:
-    paginate_by = settings.PAGINATE_BY
-
-    def get_query(self):
-        return self.request.GET.get("q", "").strip()
+from votes.models import Vote
 
 
 class HomeView(SearchPaginationMixin, ListView):
@@ -27,12 +23,7 @@ class HomeView(SearchPaginationMixin, ListView):
     context_object_name = "notes"
 
     def get_queryset(self):
-        return search_notes_for_user(self.request.user, self.get_query())
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["query"] = self.get_query()
-        return context
+        return self.get_catalog().apply(notes_visible_to(self.request.user), self.request.user)
 
 
 class NoteListView(HomeView):
@@ -55,7 +46,7 @@ class NoteDetailView(DetailView):
     context_object_name = "note"
 
     def get_object(self, queryset=None):
-        note = get_object_or_404(note_detail_queryset(self.request.user), slug=self.kwargs["slug"])
+        note = get_object_or_404(notes_visible_to(self.request.user), slug=self.kwargs["slug"])
         if self.request.method == "GET":
             Note.objects.filter(pk=note.pk).update(view_count=F("view_count") + 1)
             note.view_count += 1
@@ -65,7 +56,9 @@ class NoteDetailView(DetailView):
         self.object = self.get_object()
         if not request.user.is_authenticated:
             messages.error(request, "Только авторизованные пользователи могут комментировать.")
-            return redirect("accounts:login")
+            login_url = str(reverse_lazy("accounts:login"))
+            next_query = urlencode({"next": self.object.get_absolute_url()})
+            return redirect(f"{login_url}?{next_query}")
 
         form = CommentForm(request.POST)
         if form.is_valid():
@@ -84,9 +77,19 @@ class NoteDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["comment_form"] = CommentForm()
+        user = self.request.user
         context["favorite_exists"] = (
-            self.request.user.is_authenticated
-            and Favorite.objects.filter(user=self.request.user, note=self.object).exists()
+            user.is_authenticated and Favorite.objects.filter(user=user, note=self.object).exists()
+        )
+        context["viewer_vote"] = (
+            Vote.objects.filter(user=user, note=self.object).values_list("value", flat=True).first()
+            if user.is_authenticated
+            else None
+        )
+        # Новые комментарии сначала, чтобы отправленный текст был виден после редиректа.
+        comments = self.object.comments.select_related("author").order_by("-created_at", "-pk")
+        context["comment_page"] = Paginator(comments, 20).get_page(
+            self.request.GET.get("comments_page")
         )
         return context
 
@@ -94,6 +97,10 @@ class NoteDetailView(DetailView):
 class NoteCreateView(LoginRequiredMixin, CreateView):
     form_class = NoteForm
     template_name = "notes/note_form.html"
+
+    def get_initial(self):
+        # Только HTML-редактор: создание приватное, пока автор явно не опубликует.
+        return {**super().get_initial(), "is_public": False}
 
     def form_valid(self, form):
         form.instance.author = self.request.user

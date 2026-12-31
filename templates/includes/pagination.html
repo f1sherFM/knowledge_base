@@ -1,11 +1,7 @@
 {% if page_obj.has_other_pages %}
-    <nav class="pagination">
-        {% if page_obj.has_previous %}
-            <a href="{% querystring page=page_obj.previous_page_number %}">Назад</a>
-        {% endif %}
-        <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-        {% if page_obj.has_next %}
-            <a href="{% querystring page=page_obj.next_page_number %}">Вперед</a>
-        {% endif %}
+    <nav class="pagination" aria-label="Страницы каталога">
+        {% if page_obj.has_previous %}<a class="button-link button-secondary" href="{% querystring page=page_obj.previous_page_number %}">← Назад</a>{% else %}<span></span>{% endif %}
+        <span aria-current="page">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="button-link button-secondary" href="{% querystring page=page_obj.next_page_number %}">Вперёд →</a>{% else %}<span></span>{% endif %}
     </nav>
 {% endif %}

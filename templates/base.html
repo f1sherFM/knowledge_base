@@ -6,40 +6,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Knowledge Base{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/nande.css' %}">
+    {% block head %}{% endblock %}
 </head>
 <body>
+    <a class="nande-skip-link" href="#main-content">Перейти к содержимому</a>
     {% include "includes/ecosystem_switcher.html" %}
+    {% with route=request.resolver_match.view_name %}
     <header class="site-header">
         <div class="container header-row">
-            <a class="brand" href="{% url 'notes:home' %}">Knowledge Base</a>
-            <nav class="nav">
-                <a href="{% url 'notes:list' %}">Заметки</a>
+            <a class="brand" href="{% url 'notes:home' %}"><span class="brand-mark" aria-hidden="true">KB</span><span>Knowledge Base<small>Публикации и знания</small></span></a>
+            <nav class="nav" aria-label="Навигация базы знаний">
+                <a href="{% url 'notes:home' %}" {% if route == 'notes:home' %}aria-current="page"{% endif %}>Обзор</a>
+                <a href="{% url 'notes:list' %}" {% if route == 'notes:list' %}aria-current="page"{% endif %}>Заметки</a>
                 {% if user.is_authenticated %}
-                    <a href="{% url 'notes:create' %}">Создать</a>
-                    <a href="{% url 'favorites:list' %}">Избранное</a>
-                    <a href="{% url 'profile' user.username %}">Профиль</a>
-                    <form action="{% url 'accounts:logout' %}" method="post">
-                        {% csrf_token %}
-                        <button type="submit" class="link-button">Выйти</button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'accounts:login' %}">Войти</a>
-                    <a href="{% url 'accounts:signup' %}">Регистрация</a>
+                    <a href="{% url 'favorites:list' %}" {% if route == 'favorites:list' %}aria-current="page"{% endif %}>Избранное</a>
+                    <a href="{% url 'profile' user.username %}" {% if route == 'profile' and profile_user == user %}aria-current="page"{% endif %}>Профиль</a>
                 {% endif %}
             </nav>
+            <div class="account-actions">
+                {% if user.is_authenticated %}
+                    <a class="button-link button-small" href="{% url 'notes:create' %}" {% if route == 'notes:create' %}aria-current="page"{% endif %}>+ Создать</a>
+                    <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button type="submit" class="link-button">Выйти</button></form>
+                {% else %}
+                    <a class="button-link button-secondary" href="{% url 'accounts:login' %}" {% if route == 'accounts:login' %}aria-current="page"{% endif %}>Войти</a>
+                    <a class="button-link" href="{% url 'accounts:signup' %}" {% if route == 'accounts:signup' %}aria-current="page"{% endif %}>Регистрация</a>
+                {% endif %}
+            </div>
         </div>
     </header>
-
-    <main class="container">
+    {% endwith %}
+    <main class="container main-content" id="main-content" tabindex="-1">
         {% if messages %}
-            <ul class="messages">
-                {% for message in messages %}
-                    <li class="message {{ message.tags }}">{{ message }}</li>
-                {% endfor %}
+            <ul class="messages" aria-label="Уведомления">
+                {% for message in messages %}<li class="message {{ message.tags }}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</li>{% endfor %}
             </ul>
         {% endif %}
-
         {% block content %}{% endblock %}
     </main>
+    <footer class="container site-footer"><span>NANDE <span aria-hidden="true">/</span> Knowledge Base</span><span>Публикации · поиск · обсуждение</span></footer>
 </body>
 </html>

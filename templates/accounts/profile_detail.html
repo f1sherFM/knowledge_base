@@ -1,29 +1,7 @@
 {% extends "base.html" %}
-
-{% block title %}Профиль {{ profile_user.username }}{% endblock %}
-
+{% block title %}Профиль {{ profile_user.username }} · Knowledge Base{% endblock %}
 {% block content %}
-<section class="panel">
-    <h1>@{{ profile_user.username }}</h1>
-    <p>{{ profile_user.profile.bio|default:"Профиль пока без описания." }}</p>
-</section>
-
-<section class="panel">
-    <form method="get" class="search-row">
-        <input type="search" name="q" value="{{ query }}" placeholder="Поиск по заметкам пользователя">
-        <button type="submit">Найти</button>
-    </form>
-
-    <h2>Заметки</h2>
-    {% for note in notes %}
-        <article class="note-card">
-            <h3><a href="{{ note.get_absolute_url }}">{{ note.title }}</a></h3>
-            <p class="meta">{{ note.created_at|date:"d.m.Y H:i" }} · рейтинг {{ note.vote_score }} · комментариев {{ note.comments_count }}</p>
-        </article>
-    {% empty %}
-        <p>Заметок пока нет.</p>
-    {% endfor %}
-
-    {% include "includes/pagination.html" %}
-</section>
+<nav class="breadcrumb" aria-label="Путь"><a href="{% url 'notes:list' %}">Заметки</a><span aria-hidden="true">/</span><span>Профиль</span></nav>
+<header class="page-heading profile-heading"><div><p class="eyebrow">Автор материалов</p><h1>@{{ profile_user.username }}</h1><p class="lead">{{ profile_user.profile.bio|default:"Профиль пока без описания." }}</p></div>{% if user == profile_user %}<a class="button-link" href="{% url 'notes:create' %}">+ Создать заметку</a>{% endif %}</header>
+{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading='Материалы автора' %}
 {% endblock %}

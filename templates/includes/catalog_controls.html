@@ -1,0 +1,11 @@
+<form method="get" class="catalog-controls" role="search" aria-label="Поиск по каталогу">
+    <div class="field catalog-search"><label for="catalog-q">Поиск по заметкам</label><input id="catalog-q" type="search" name="q" value="{{ query }}" placeholder="Заголовок, текст, тег…"></div>
+    <div class="field"><label for="catalog-scope">Видимость</label><select id="catalog-scope" name="scope">
+        <option value="all" {% if catalog.scope == 'all' %}selected{% endif %}>Все доступные</option><option value="public" {% if catalog.scope == 'public' %}selected{% endif %}>Публичные</option>
+        {% if user.is_authenticated %}<option value="mine" {% if catalog.scope == 'mine' %}selected{% endif %}>Мои заметки</option><option value="private" {% if catalog.scope == 'private' %}selected{% endif %}>Мои приватные</option>{% endif %}
+    </select></div>
+    <div class="field"><label for="catalog-sort">Сортировка</label><select id="catalog-sort" name="sort">
+        <option value="recent" {% if catalog.sort == 'recent' %}selected{% endif %}>Новые сначала</option><option value="updated" {% if catalog.sort == 'updated' %}selected{% endif %}>По обновлению</option><option value="top" {% if catalog.sort == 'top' %}selected{% endif %}>По рейтингу</option>
+    </select></div>
+    <div class="catalog-actions"><button type="submit">Найти</button>{% if catalog.filtered or catalog.sort != 'recent' %}<a class="button-link button-secondary" href="{{ request.path }}">Сбросить</a>{% endif %}</div>
+</form>

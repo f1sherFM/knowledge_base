@@ -1,14 +1,6 @@
 {% extends "base.html" %}
-
-{% block title %}Удаление заметки{% endblock %}
-
+{% block title %}Удаление заметки · Knowledge Base{% endblock %}
 {% block content %}
-<section class="panel narrow">
-    <h1>Удалить заметку?</h1>
-    <p>{{ object.title }}</p>
-    <form method="post" class="stack">
-        {% csrf_token %}
-        <button type="submit">Подтвердить удаление</button>
-    </form>
-</section>
+<nav class="breadcrumb" aria-label="Путь"><a href="{{ object.get_absolute_url }}">Заметка</a><span aria-hidden="true">/</span><span>Удаление</span></nav>
+<section class="panel narrow danger-panel"><p class="eyebrow">Необратимое действие</p><h1>Удалить заметку?</h1><p class="deletion-title">{{ object.title }}</p><p>Заметка, её комментарии и оценки будут удалены. Отменить это действие нельзя.</p><form method="post" class="actions-row">{% csrf_token %}<a class="button-link button-secondary" href="{{ object.get_absolute_url }}">Отмена</a><button class="button-danger" type="submit">Подтвердить удаление</button></form></section>
 {% endblock %}

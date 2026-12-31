@@ -1,0 +1,12 @@
+<article class="note-card">
+    <div class="note-card__header">
+        <p class="note-author"><a href="{% url 'profile' note.author.username %}">@{{ note.author.username }}</a><span aria-hidden="true">·</span><time datetime="{{ note.updated_at|date:'c' }}">{{ note.updated_at|date:"d.m.Y" }}</time></p>
+        {% include "includes/visibility_badge.html" %}
+    </div>
+    <h3 class="note-card__title"><a href="{{ note.get_absolute_url }}">{{ note.title }}</a></h3>
+    <p class="note-excerpt">{{ note.content|truncatechars:240 }}</p>
+    <div class="note-card__footer">
+        {% include "includes/note_tags.html" %}
+        <ul class="note-stats" aria-label="Активность заметки"><li>Рейтинг <strong>{{ note.vote_score|stringformat:"+d" }}</strong></li><li>Комментарии <strong>{{ note.comments_count }}</strong></li><li>Просмотры <strong>{{ note.view_count }}</strong></li></ul>
+    </div>
+</article>

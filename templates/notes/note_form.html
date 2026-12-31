@@ -1,14 +1,20 @@
 {% extends "base.html" %}
-
-{% block title %}{% if form.instance.pk %}Редактирование{% else %}Новая заметка{% endif %}{% endblock %}
-
+{% load static %}
+{% block title %}{% if form.instance.pk %}Редактирование{% else %}Новая заметка{% endif %} · Knowledge Base{% endblock %}
+{% block head %}<script src="{% static 'js/editor.js' %}" defer></script>{% endblock %}
 {% block content %}
-<section class="panel">
-    <h1>{% if form.instance.pk %}Редактирование заметки{% else %}Создание заметки{% endif %}</h1>
-    <form method="post" class="stack">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Сохранить</button>
-    </form>
-</section>
+<nav class="breadcrumb" aria-label="Путь"><a href="{% url 'notes:list' %}">Заметки</a><span aria-hidden="true">/</span>{% if form.instance.pk %}<a href="{{ form.instance.get_absolute_url }}">Чтение</a><span aria-hidden="true">/</span>{% endif %}<span>Редактор</span></nav>
+<header class="page-heading"><div><p class="eyebrow">Рабочее пространство / Редактор</p><h1>{% if form.instance.pk %}Редактирование заметки{% else %}Новая заметка{% endif %}</h1><p class="lead">Сохраните решение так, чтобы к нему было легко вернуться.</p></div><div class="actions-row editor-top-actions"><button form="note-editor-form" type="submit">Сохранить заметку</button><a class="button-link button-secondary" href="{% if form.instance.pk %}{{ form.instance.get_absolute_url }}{% else %}{% url 'notes:list' %}{% endif %}">Отмена</a></div></header>
+<form method="post" class="editor-form" id="note-editor-form" data-note-editor>
+    {% csrf_token %}{% for field in form.hidden_fields %}{{ field }}{% if field.errors %}<div class="form-alert" role="alert">{{ field.errors }}</div>{% endif %}{% endfor %}
+    {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="editor-layout">
+        <section class="panel editor-main">{% include "includes/form_field.html" with field=form.title %}<div class="editor-content">{% include "includes/form_field.html" with field=form.content %}<output class="caption" data-editor-count for="id_content" hidden>0 символов</output></div></section>
+        <aside class="side-column" aria-label="Настройки публикации">
+            <section class="panel rail-panel"><p class="eyebrow">Организация</p><h2>Теги</h2>{% include "includes/form_field.html" with field=form.tags_input %}<p class="caption">Например: django, база данных, настройка.</p></section>
+            <section class="panel rail-panel"><p class="eyebrow">Доступ</p><h2>Видимость</h2><label class="visibility-control" for="{{ form.is_public.id_for_label }}">{{ form.is_public }}<span><strong>Опубликовать для всех</strong><small>Без отметки заметка останется приватной.</small></span></label>{% if form.is_public.errors %}<div role="alert">{{ form.is_public.errors }}</div>{% endif %}<p class="caption">Публичный материал сразу доступен другим читателям. Не публикуйте секретные данные.</p></section>
+            <section class="panel rail-panel editor-mobile-actions"><h2>Сохранение</h2><p class="caption">При конфликте редакций ваш введённый текст останется в форме.</p><button class="full-width" type="submit">Сохранить заметку</button><a class="button-link button-secondary full-width editor-cancel" href="{% if form.instance.pk %}{{ form.instance.get_absolute_url }}{% else %}{% url 'notes:list' %}{% endif %}">Отмена</a></section>
+        </aside>
+    </div>
+</form>
 {% endblock %}

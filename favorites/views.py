@@ -5,16 +5,19 @@ from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 
+from core.catalog import SearchPaginationMixin
 from core.selectors import favorite_notes_for_user, notes_visible_to
 from favorites.services import add_to_favorites, remove_from_favorites
 
 
-class FavoriteListView(LoginRequiredMixin, ListView):
+class FavoriteListView(LoginRequiredMixin, SearchPaginationMixin, ListView):
     template_name = "favorites/favorite_list.html"
     context_object_name = "notes"
 
     def get_queryset(self):
-        return favorite_notes_for_user(self.request.user)
+        return self.get_catalog().apply(
+            favorite_notes_for_user(self.request.user), self.request.user
+        )
 
 
 @login_required

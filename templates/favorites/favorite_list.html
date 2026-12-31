@@ -1,18 +1,6 @@
 {% extends "base.html" %}
-
-{% block title %}Избранное{% endblock %}
-
+{% block title %}Избранное · Knowledge Base{% endblock %}
 {% block content %}
-<section class="panel">
-    <h1>Избранные заметки</h1>
-    {% for note in notes %}
-        <article class="note-card">
-            <h2><a href="{{ note.get_absolute_url }}">{{ note.title }}</a></h2>
-            <p>{{ note.content|truncatechars:180 }}</p>
-            <p class="meta">@{{ note.author.username }} · рейтинг {{ note.vote_score }} · комментариев {{ note.comments_count }}</p>
-        </article>
-    {% empty %}
-        <p>Избранных заметок пока нет.</p>
-    {% endfor %}
-</section>
+<header class="page-heading"><div><p class="eyebrow">Библиотека / Личное</p><h1>Избранное</h1><p class="lead">Материалы, к которым вы хотите вернуться.</p></div><a class="button-link button-secondary" href="{% url 'notes:list' %}">Найти заметки</a></header>
+{% include "includes/catalog_controls.html" %}{% include "includes/catalog_results.html" with results_heading='Сохранённые заметки' empty_title='Избранных заметок пока нет' empty_text='Откройте заметку из каталога и добавьте её в избранное.' %}
 {% endblock %}
