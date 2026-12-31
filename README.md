@@ -43,13 +43,12 @@
 ## Tech stack
 
 - Python 3.13
-- Django 5.1
+- Django 5.2 LTS (exact patch in `requirements.txt`; [upstream support table](https://www.djangoproject.com/download/#supported-versions))
 - Django REST Framework
 - Simple JWT
 - SQLite
 - Pytest
 - Ruff
-- Celery (basic eager/dev setup for cache warmup task)
 
 ## Quick start
 
@@ -90,11 +89,11 @@ deployment's `ALLOWED_HOSTS` before starting. Generate and store the key outside
 the repository; do not copy any development key into production. Production
 session/CSRF cookies require HTTPS; terminate TLS at the deployment proxy and
 configure `CSRF_TRUSTED_ORIGINS` for the public origin. The test suite selects its
-own isolated SQLite settings and never uses a local dotenv file.
+own isolated SQLite settings by default and never uses a local dotenv file or the deployment database URL. To test PostgreSQL, use only a disposable server: set `KB_TEST_DATABASE_URL` to its URL with a role allowed to create the temporary test database.
 
 ## Project structure
 
-- `knowledge_base/` - settings, root URLs, ASGI/WSGI, Celery bootstrap
+- `knowledge_base/` - settings, root URLs, ASGI/WSGI
 - `accounts/` - signup/login, profile model, profile page
 - `notes/` - note model, HTML CRUD, search, privacy rules
 - `tags/` - tag model and tag page
@@ -102,7 +101,7 @@ own isolated SQLite settings and never uses a local dotenv file.
 - `votes/` - voting model and vote update logic
 - `favorites/` - favorites page and add/remove behavior
 - `api/` - serializers, permissions, pagination, REST endpoints
-- `core/` - selectors, services, constants, reusable tasks
+- `core/` - selectors, services, constants
 - `templates/` - shared and app HTML templates
 - `docs/screenshots/` - README screenshots
 
@@ -111,7 +110,7 @@ own isolated SQLite settings and never uses a local dotenv file.
 - `GET /`
 - `GET /notes/`
 - `GET|POST /notes/create/`
-- `GET|POST /notes/<slug>/`
+- `GET|POST /notes/<slug>/` (for the literal slug `create`, detail is `/notes/create/detail/`; existing rows need no migration)
 - `GET|POST /notes/<slug>/edit/`
 - `GET|POST /notes/<slug>/delete/`
 - `GET /tags/<slug>/`
@@ -225,6 +224,8 @@ Current local result:
 
 - See the linked CI runs above for current test counts and coverage.
 
-## Background task
+## Read path and maintenance
 
-The project includes `core.tasks.warm_public_notes_cache`, a small Celery task that warms the cached first page of public notes. In development and tests, Celery runs eagerly. For a real deployment, the broker/backend should be switched from in-memory to Redis or another persistent backend.
+Note lists and details read directly from the database, so making a note private is effective on the very next request. The old process-local cache and Celery warm-up command are removed; stop any old scheduled `warm_public_cache` jobs when upgrading. Comment API reads load only the requested page.
+
+The test workflow checks the installed Django series against its support window on pushes, PRs and a monthly schedule. Review the [upstream support table](https://www.djangoproject.com/download/#supported-versions), refresh the patch pin regularly and update the window when changing series. The guard deliberately alerts before the start of the final support month (April 2028 for 5.2 LTS).

@@ -35,3 +35,14 @@ def note_factory(db):
         return note
 
     return factory
+
+
+@pytest.fixture(scope="session")
+def django_db_modify_db_settings(django_db_modify_db_settings_parallel_suffix, tmp_path_factory):
+    # Use a private file, rather than SQLite's shared-cache memory database:
+    # independent request connections should see real file locking in tests.
+    from django.db import connections
+
+    db = connections["default"]
+    if db.vendor == "sqlite":
+        db.settings_dict["TEST"]["NAME"] = str(tmp_path_factory.mktemp("db") / "tests.sqlite3")

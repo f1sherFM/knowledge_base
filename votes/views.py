@@ -11,11 +11,11 @@ from votes.services import apply_vote
 @require_POST
 def vote_view(request, slug):
     note = get_object_or_404(notes_visible_to(request.user), slug=slug)
-    value = int(request.POST.get("value", 0))
-    if value not in (-1, 1):
+    value = request.POST.get("value")
+    if value not in {"-1", "1"}:
         messages.error(request, "Некорректное значение голоса.")
         return redirect(note.get_absolute_url())
 
-    apply_vote(note=note, user=request.user, value=value)
+    apply_vote(note=note, user=request.user, value=int(value))
     messages.success(request, "Голос сохранен.")
     return redirect(note.get_absolute_url())

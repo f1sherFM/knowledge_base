@@ -1,9 +1,8 @@
-Django==5.1.5
+Django==5.2.20
 dj-database-url==2.3.0
 djangorestframework==3.16.1
 djangorestframework-simplejwt==5.5.1
 Pillow==11.3.0
-celery==5.6.2
 gunicorn==23.0.0
 psycopg[binary]==3.2.13
 python-dotenv==1.0.1
