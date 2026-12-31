@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from django.contrib.staticfiles.storage import staticfiles_storage
 from django.core.management import call_command
 from django.core.management.utils import get_random_secret_key
 
@@ -72,6 +73,9 @@ def test_production_manifest_renders_in_clean_directory(settings, client, tmp_pa
     assert response.status_code == 200
     assert b"/static/css/styles." in response.content
     assert b"/static/css/styles.css" not in response.content
+    asset = client.get(staticfiles_storage.url("css/styles.css"))
+    assert asset.status_code == 200 and asset["Content-Type"].startswith("text/css")
+    assert b"".join(asset.streaming_content)
 
 
 def test_docker_context_excludes_local_environment_variants():

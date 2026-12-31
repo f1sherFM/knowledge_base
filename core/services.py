@@ -5,14 +5,17 @@ from django.db.models import Model
 from django.utils.text import slugify
 
 
-def generate_unique_slug(instance: Model, value: str, slug_field_name: str = "slug") -> str:
+def generate_unique_slug(
+    instance: Model, value: str, slug_field_name: str = "slug", *, using: str | None = None
+) -> str:
     base_slug = slugify(value, allow_unicode=True) or "item"
     model = instance.__class__
     max_length = model._meta.get_field(slug_field_name).max_length
     slug = base_slug[:max_length]
     counter = 2
 
-    while model._default_manager.filter(**{slug_field_name: slug}).exclude(pk=instance.pk).exists():
+    queryset = model._default_manager.using(using)
+    while queryset.filter(**{slug_field_name: slug}).exclude(pk=instance.pk).exists():
         suffix = f"-{counter}"
         slug = base_slug[: max_length - len(suffix)] + suffix
         counter += 1

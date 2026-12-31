@@ -5,10 +5,8 @@ import os
 os.environ["DJANGO_ENV"] = "test"
 os.environ["DEBUG"] = "false"
 os.environ["SECRET_KEY"] = ""
-os.environ["CELERY_BROKER_URL"] = "memory://"
-os.environ["CELERY_RESULT_BACKEND"] = "cache+memory://"
-os.environ["CELERY_TASK_ALWAYS_EAGER"] = "true"
-os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+# NEVER inherit a deployment database. PostgreSQL CI opts in via a distinct URL.
+os.environ["DATABASE_URL"] = os.environ.get("KB_TEST_DATABASE_URL", "sqlite:///:memory:")
 os.environ["ALLOWED_HOSTS"] = "localhost,testserver"
 
 from knowledge_base.settings import *  # noqa: E402, F403

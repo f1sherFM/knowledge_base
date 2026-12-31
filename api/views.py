@@ -1,5 +1,6 @@
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
+from django.utils.functional import cached_property
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -14,13 +15,13 @@ from api.serializers import (
 )
 from core.selectors import (
     favorite_notes_for_user,
-    note_detail_queryset,
     notes_visible_to,
     search_notes_for_user,
     tag_notes_for_viewer,
 )
 from favorites.models import Favorite
 from favorites.services import add_to_favorites, remove_from_favorites
+from notes.models import Note
 from tags.models import Tag
 from votes.services import apply_vote
 
@@ -43,7 +44,7 @@ class NoteRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
     lookup_field = "slug"
 
     def get_queryset(self):
-        return note_detail_queryset(self.request.user)
+        return notes_visible_to(self.request.user)
 
 
 class NoteCommentsAPIView(generics.ListCreateAPIView):
@@ -54,15 +55,18 @@ class NoteCommentsAPIView(generics.ListCreateAPIView):
             return [permissions.IsAuthenticated()]
         return [permissions.AllowAny()]
 
-    def get_note(self):
-        return get_object_or_404(note_detail_queryset(self.request.user), slug=self.kwargs["slug"])
+    @cached_property
+    def note(self):
+        return get_object_or_404(
+            Note.objects.visible_to(self.request.user), slug=self.kwargs["slug"]
+        )
 
     def get_queryset(self):
-        return self.get_note().comments.select_related("author")
+        return self.note.comments.select_related("author")
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
-        context["note"] = self.get_note()
+        context["note"] = self.note
         return context
 
 
@@ -82,8 +86,12 @@ class NoteFavoriteAPIView(APIView):
 
     def post(self, request, slug):
         note = get_object_or_404(notes_visible_to(request.user), slug=slug)
-        favorite = add_to_favorites(note=note, user=request.user)
-        return Response(FavoriteSerializer(favorite).data, status=status.HTTP_201_CREATED)
+        favorite, created = add_to_favorites(note=note, user=request.user)
+        favorite.note = note  # Use the same annotated note for both outcomes.
+        return Response(
+            FavoriteSerializer(favorite).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
 
     def delete(self, request, slug):
         note = get_object_or_404(notes_visible_to(request.user), slug=slug)

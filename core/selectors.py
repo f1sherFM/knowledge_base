@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from django.db.models import Prefetch, QuerySet
-from django.http import Http404
 from django.shortcuts import get_object_or_404
 
 
@@ -38,13 +37,13 @@ def profile_notes_for_viewer(profile_user, viewer, query: str | None = None) -> 
 
 
 def tag_notes_for_viewer(tag_slug: str, viewer, query: str | None = None):
+    from notes.models import Note
     from tags.models import Tag
 
-    tag = get_object_or_404(Tag, slug=tag_slug)
-    queryset = search_notes_for_user(viewer, query).filter(tags=tag).distinct()
-    if not queryset.exists():
-        raise Http404
-    return tag, queryset
+    # Visibility belongs to the tag, not to this particular search result.
+    visible_ids = Note.objects.visible_to(viewer).values("pk")
+    tag = get_object_or_404(Tag.objects.filter(notes__in=visible_ids).distinct(), slug=tag_slug)
+    return tag, search_notes_for_user(viewer, query).filter(tags=tag).distinct()
 
 
 def favorite_notes_for_user(user) -> QuerySet:

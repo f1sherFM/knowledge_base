@@ -7,7 +7,7 @@ from rest_framework.exceptions import APIException
 from comments.models import Comment
 from core.services import sync_note_tags, validate_tag_names
 from favorites.models import Favorite
-from notes.models import Note
+from notes.models import Note, SlugAllocationConflict
 from notes.services import NoteEditConflict, update_note_fields
 from tags.models import Tag
 from votes.models import Vote
@@ -75,9 +75,11 @@ class NoteListSerializer(serializers.ModelSerializer):
             with transaction.atomic():
                 note = Note.objects.create(author=self.context["request"].user, **validated_data)
                 sync_note_tags(note, tag_names)
+                return Note.objects.with_metrics().with_related().get(pk=note.pk)
+        except SlugAllocationConflict as exc:
+            raise NoteConflict(detail=exc.messages[0]) from exc
         except ValidationError as exc:
             raise serializers.ValidationError({"tag_names": exc.messages}) from exc
-        return note
 
     def update(self, instance, validated_data):
         tag_names = validated_data.pop("tag_names", None)

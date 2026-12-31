@@ -1,9 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.core.paginator import Paginator
 from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
@@ -23,31 +21,17 @@ class SearchPaginationMixin:
     def get_query(self):
         return self.request.GET.get("q", "").strip()
 
-    def get_paginated_queryset(self, queryset):
-        paginator = Paginator(queryset, self.paginate_by)
-        page_obj = paginator.get_page(self.request.GET.get("page"))
-        return page_obj
-
 
 class HomeView(SearchPaginationMixin, ListView):
     template_name = "notes/home.html"
     context_object_name = "notes"
 
     def get_queryset(self):
-        query = self.get_query()
-        if not query and not self.request.user.is_authenticated:
-            cached = cache.get("public_notes_page_1")
-            if cached:
-                self.cached_notes = cached
-        return search_notes_for_user(self.request.user, query)
+        return search_notes_for_user(self.request.user, self.get_query())
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        page_obj = self.get_paginated_queryset(self.object_list)
-        context["page_obj"] = page_obj
-        context["notes"] = page_obj.object_list
         context["query"] = self.get_query()
-        context["cached_notes"] = getattr(self, "cached_notes", None)
         return context
 
 
@@ -104,16 +88,6 @@ class NoteDetailView(DetailView):
             self.request.user.is_authenticated
             and Favorite.objects.filter(user=self.request.user, note=self.object).exists()
         )
-        if self.object.is_public:
-            cache.set(
-                f"public_note_summary:{self.object.slug}",
-                {
-                    "title": self.object.title,
-                    "comments_count": self.object.comments_count,
-                    "vote_score": self.object.vote_score,
-                },
-                settings.CACHE_TTL,
-            )
         return context
 
 
